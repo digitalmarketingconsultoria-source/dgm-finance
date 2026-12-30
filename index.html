@@ -258,6 +258,11 @@ select.f{cursor:pointer}
 <div class="note"><b>Leitura da projeção:</b> os meses em que o saldo cai são os meses sem contrato confirmado. Cada renovação que você fechar e lançar como Confirmado entra na conta na hora.</div>
 </section>
 
+<div class="box" id="syncBox"><h3>Sincronização entre aparelhos</h3>
+<div class="note" style="margin-bottom:10px">Os valores ficam guardados no Drive da DGM e aparecem em todos os aparelhos onde o app tem a chave. Situação: <b id="syncMsg">—</b></div>
+<div id="keyBox" style="display:none;gap:8px;flex-wrap:wrap;align-items:center"><input class="f" id="keyIn" placeholder="Cole aqui a chave de sincronização" style="min-width:260px;flex:1"> <button class="btn" id="saveKey">Ligar sincronização</button></div>
+<div class="actions"><button class="btn ghost" id="useCopy" style="display:none">Usar a cópia guardada deste aparelho</button></div>
+</div>
 <div class="actions" style="justify-content:flex-end"><button class="btn ghost" id="resetBtn">Voltar aos valores de exemplo</button></div>
 </main>
 
@@ -316,15 +321,50 @@ function recalc(){
   '<div class="tw"><table class="proj"><thead><tr><th>Mês</th><th>Recebíveis Auren</th><th>Recebíveis DGM</th><th>Contas fixas</th><th>Contas sazonais</th><th>Saldo do mês</th><th>Saldo acumulado</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>Total</td><td class="num">'+brl(T.a)+'</td><td class="num">'+brl(T.d)+'</td><td class="num">'+brl(T.f)+'</td><td class="num">'+brl(T.s)+'</td><td class="num '+(res<0?'neg':'pos')+'">'+brl(res)+'</td><td></td></tr></tfoot></table></div>';
  });}
 var st=document.getElementById('saveState');
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data));st.textContent='Salvo neste navegador';}catch(e){st.textContent='Não foi possível salvar';}}
-try{var s=localStorage.getItem(KEY);if(s){var p=JSON.parse(s);Object.keys(data).forEach(function(k){if(Array.isArray(p[k]))data[k]=p[k];});Object.keys(data).forEach(render);st.textContent='Salvo neste navegador';}}catch(e){}
+var URL_S='https://script.google.com/macros/s/AKfycbypQUrOV6bs61XoIF8KoBA5I_LK1tKq7LGr43NrNT3J2jniXoIkWd16AYdiIo-vD6ZKxQ/exec';
+var KK='dgm-finance-chave',MK='dgm-financeiro-meta',BK='dgm-financeiro-copia';
+var hm=/[#&]k=([A-Za-z0-9_-]{20,})/.exec(location.hash);if(hm){try{localStorage.setItem(KK,hm[1]);}catch(e){}history.replaceState(null,'',location.pathname+location.search);}
+function chave(){try{return localStorage.getItem(KK)||'';}catch(e){return '';}}
+function meta(){try{return JSON.parse(localStorage.getItem(MK))||{};}catch(e){return {};}}
+function setMeta(o){try{localStorage.setItem(MK,JSON.stringify(o));}catch(e){}}
+function msg(t){st.textContent=t;var e=document.getElementById('syncMsg');if(e)e.textContent=t;}
+function mostrarCopia(){var b=document.getElementById('useCopy');if(b)b.style.display=localStorage.getItem(BK)?'':'none';var c=document.getElementById('keyBox');if(c)c.style.display=chave()?'none':'';}
+var tm=null,enviando=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));var mt=meta();mt.pend=true;mt.loc=Date.now();setMeta(mt);}catch(e){msg('Não foi possível salvar');return;}
+ if(!chave()){msg('Salvo só neste aparelho');return;}msg('Salvando…');clearTimeout(tm);tm=setTimeout(enviar,1200);}
+function enviar(){if(!chave())return;if(enviando){clearTimeout(tm);tm=setTimeout(enviar,1500);return;}enviando=true;var snap=JSON.stringify(data);
+ fetch(URL_S,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:chave(),dev:navigator.userAgent.slice(0,80),data:data})}).then(function(r){return r.json();}).then(function(j){enviando=false;
+  if(j&&j.ok){var mt=meta();if(JSON.stringify(data)===snap){mt.pend=false;}mt.legado=false;mt.upd=j.upd;setMeta(mt);msg(mt.pend?'Salvando…':'Sincronizado');if(mt.pend){clearTimeout(tm);tm=setTimeout(enviar,800);}}
+  else{msg(j&&j.erro==='chave'?'Chave de sincronização inválida':'Erro ao sincronizar');}
+ }).catch(function(){enviando=false;msg('Sem internet: salvo neste aparelho');});}
+function aplicar(p){Object.keys(data).forEach(function(k){if(p&&Array.isArray(p[k]))data[k]=p[k];});Object.keys(data).forEach(render);recalc();}
+var baixando=false;
+function baixar(){if(!chave()||baixando||enviando)return;baixando=true;
+ fetch(URL_S+'?k='+encodeURIComponent(chave())+'&t='+Date.now()).then(function(r){return r.json();}).then(function(j){baixando=false;
+  if(!j||!j.ok){msg(j&&j.erro==='chave'?'Chave de sincronização inválida':'Erro ao sincronizar');return;}
+  var mt=meta();
+  if(mt.pend){
+   if(!j.data){enviar();return;}
+   if(!mt.legado&&(mt.loc||0)>(j.upd||0)){enviar();return;}
+   try{localStorage.setItem(BK,localStorage.getItem(KEY)||'');}catch(e){}
+  }
+  if(j.data&&(mt.pend||j.upd!==mt.upd)){aplicar(j.data);try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}}
+  if(j.data){mt.pend=false;mt.legado=false;mt.upd=j.upd;setMeta(mt);}
+  msg('Sincronizado');mostrarCopia();
+ }).catch(function(){baixando=false;msg('Sem internet: salvo neste aparelho');});}
+try{var s=localStorage.getItem(KEY);if(s){var p=JSON.parse(s);Object.keys(data).forEach(function(k){if(Array.isArray(p[k]))data[k]=p[k];});Object.keys(data).forEach(render);st.textContent='Salvo neste aparelho';if(!localStorage.getItem(MK))setMeta({pend:true,legado:true,loc:0});}}catch(e){}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){if(meta().pend)enviar();else baixar();}});
+setInterval(function(){if(document.visibilityState==='visible'&&!meta().pend)baixar();},45000);
+setTimeout(function(){mostrarCopia();if(!chave()){msg('Salvo só neste aparelho');return;}baixar();},50);
 function sync(el){var t=el.closest('table[data-key]');if(!t)return false;data[t.dataset.key]=readTable(t);return true;}
 document.addEventListener('input',function(e){if(sync(e.target)){recalc();save();}});
 document.addEventListener('change',function(e){var el=e.target;if(el.classList.contains('num')&&el.getAttribute('inputmode')==='decimal')el.value=fmtN(parseN(el.value));if(sync(el)){recalc();save();}});
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('del')){var t=b.closest('table[data-key]');b.closest('tr').remove();data[t.dataset.key]=readTable(t);recalc();save();}
  else if(b.dataset.add){var k=b.dataset.add;data[k].push(JSON.parse(JSON.stringify(BLANK[k]||BLANK.rec)));render(k);recalc();save();var rs=document.querySelectorAll('table[data-key="'+k+'"] tbody tr');if(rs.length)rs[rs.length-1].querySelector('input').focus();}
- else if(b.id==='resetBtn'){if(confirm('Apagar o que você digitou e voltar aos valores de exemplo?')){data=JSON.parse(JSON.stringify(EXAMPLE));Object.keys(data).forEach(render);try{localStorage.removeItem(KEY);}catch(x){}st.textContent='Valores de exemplo';recalc();}}
+ else if(b.id==='resetBtn'){if(confirm('Apagar o que você digitou e voltar aos valores de exemplo?')){data=JSON.parse(JSON.stringify(EXAMPLE));Object.keys(data).forEach(render);recalc();save();}}
+ else if(b.id==='useCopy'){if(confirm('Trocar os dados da nuvem pela cópia guardada deste aparelho?')){try{var c=JSON.parse(localStorage.getItem(BK));aplicar(c);localStorage.removeItem(BK);save();mostrarCopia();}catch(x){}}}
+ else if(b.id==='saveKey'){var v=(document.getElementById('keyIn').value||'').trim();if(v.length>=20){localStorage.setItem(KK,v);mostrarCopia();baixar();}else{msg('Chave incompleta');}}
 });
 recalc();
 })();
