@@ -82,7 +82,10 @@ select.f{cursor:pointer}
 <input type="radio" name="main" id="m3" class="tabin">
 <nav class="tabs main-tabs"><label for="m1">Valores a pagar</label><label for="m2">Valores a receber</label><label for="m3">Projeção</label></nav>
 
-<div class="note"><b>Como usar:</b> todos os campos das tabelas são editáveis, como na aba de precificação. Os valores que estão aqui são exemplos para você trocar pelos reais. O que você digita fica salvo neste navegador e a projeção se recalcula sozinha. A primeira aba ficou como <b>Valores a pagar</b> (no pedido, as duas abas estavam como "Valores a receber"). Na projeção entram só os contratos com status <b>Confirmado</b>; os que estão em negociação aparecem à parte.</div>
+<div class="note"><b>Como usar:</b> todos os campos das tabelas são editáveis, como na aba de precificação. Os valores que estão aqui são exemplos para você trocar pelos reais. O que você digita fica salvo no Drive da DGM, aparece em todos os aparelhos e a projeção se recalcula sozinha. A primeira aba ficou como <b>Valores a pagar</b> (no pedido, as duas abas estavam como "Valores a receber"). Na projeção entram só os contratos com status <b>Confirmado</b>; os que estão em negociação aparecem à parte.</div>
+<div class="box" id="impBox"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3 style="margin:0 0 4px">Importar extrato do Inter</h3><div class="muted" style="font-size:13px">No app do Inter, exporte o extrato em OFX ou CSV e escolha o arquivo aqui. Você confere cada lançamento antes de importar.</div></div>
+<button class="btn" id="impBtn">Importar extrato do Inter</button><input type="file" id="impFile" accept=".ofx,.csv,.txt,.qfx" style="display:none"></div>
+<div id="impArea" style="display:none;margin-top:12px"></div></div>
 
 <!-- ============ VALORES A PAGAR ============ -->
 <section class="panel" id="p1">
@@ -261,7 +264,7 @@ select.f{cursor:pointer}
 <div class="box" id="syncBox"><h3>Sincronização entre aparelhos</h3>
 <div class="note" style="margin-bottom:10px">Os valores ficam guardados no Drive da DGM e aparecem em todos os aparelhos onde o app tem a chave. Situação: <b id="syncMsg">—</b></div>
 <div id="keyBox" style="display:none;gap:8px;flex-wrap:wrap;align-items:center"><input class="f" id="keyIn" placeholder="Cole aqui a chave de sincronização" style="min-width:260px;flex:1"> <button class="btn" id="saveKey">Ligar sincronização</button></div>
-<div class="actions"><button class="btn ghost" id="useCopy" style="display:none">Usar a cópia guardada deste aparelho</button></div>
+<div class="actions"><button class="btn" id="pullNow">Atualizar agora</button><button class="btn ghost" id="useCopy" style="display:none">Usar a cópia guardada deste aparelho</button></div>
 </div>
 <div class="actions" style="justify-content:flex-end"><button class="btn ghost" id="resetBtn">Voltar aos valores de exemplo</button></div>
 </main>
@@ -364,8 +367,52 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
  else if(b.dataset.add){var k=b.dataset.add;data[k].push(JSON.parse(JSON.stringify(BLANK[k]||BLANK.rec)));render(k);recalc();save();var rs=document.querySelectorAll('table[data-key="'+k+'"] tbody tr');if(rs.length)rs[rs.length-1].querySelector('input').focus();}
  else if(b.id==='resetBtn'){if(confirm('Apagar o que você digitou e voltar aos valores de exemplo?')){data=JSON.parse(JSON.stringify(EXAMPLE));Object.keys(data).forEach(render);recalc();save();}}
  else if(b.id==='useCopy'){if(confirm('Trocar os dados da nuvem pela cópia guardada deste aparelho?')){try{var c=JSON.parse(localStorage.getItem(BK));aplicar(c);localStorage.removeItem(BK);save();mostrarCopia();}catch(x){}}}
+ else if(b.id==='pullNow'){var mt=meta();if(mt.pend){try{localStorage.setItem(BK,localStorage.getItem(KEY)||'');}catch(x){}mt.pend=false;mt.legado=false;setMeta(mt);}mt=meta();mt.upd=-1;setMeta(mt);msg('Atualizando…');baixar();}
  else if(b.id==='saveKey'){var v=(document.getElementById('keyIn').value||'').trim();if(v.length>=20){localStorage.setItem(KK,v);mostrarCopia();baixar();}else{msg('Chave incompleta');}}
 });
+
+/* ===== Importar extrato do Inter (OFX ou CSV) ===== */
+if(!Array.isArray(data.importados)){data.importados=[];}
+EXAMPLE.importados=[];
+try{var pp=JSON.parse(localStorage.getItem(KEY));if(pp&&Array.isArray(pp.importados))data.importados=pp.importados;}catch(e){}
+var DEST=[['sazonais','Contas sazonais (a pagar)'],['fixas','Contas fixas (a pagar)'],['auren_novos','Auren · Novos contratos'],['auren_renov','Auren · Renovações'],['dgm_novos','DGM · Novos contratos'],['dgm_renov','DGM · Renovações'],['','Não importar']];
+var impLinhas=[];
+function decodeBuf(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){return new TextDecoder('windows-1252').decode(buf);}}
+function lerOFX(t){var out=[];var bl=t.split(/<STMTTRN>/i).slice(1);bl.forEach(function(b){function g(tag){var m=new RegExp('<'+tag+'>([^<\\r\\n]*)','i').exec(b);return m?m[1].trim():'';}
+ var dt=g('DTPOSTED'),v=parseFloat((g('TRNAMT')||'0').replace(',','.')),d=g('MEMO')||g('NAME')||'Lançamento';
+ if(!/^\d{8}/.test(dt)||isNaN(v))return;out.push({dt:dt.slice(0,4)+'-'+dt.slice(4,6)+'-'+dt.slice(6,8),d:d,v:v,id:g('FITID')});});return out;}
+function lerCSV(t){var ls=t.split(/\r?\n/),sep=';',hi=-1,ci={d:-1,h:-1,v:-1};
+ for(var i=0;i<ls.length;i++){var l=ls[i].toLowerCase();if(l.indexOf('data')>-1&&l.indexOf('valor')>-1){sep=(ls[i].split(';').length>=ls[i].split(',').length)?';':',';var cs=ls[i].split(sep).map(function(x){return x.replace(/"/g,'').trim().toLowerCase();});
+  cs.forEach(function(c,j){if(ci.d<0&&c.indexOf('data')>-1)ci.d=j;else if(ci.h<0&&(c.indexOf('descri')>-1||c.indexOf('hist')>-1||c.indexOf('lançamento')>-1||c.indexOf('lancamento')>-1))ci.h=j;else if(ci.v<0&&c.indexOf('valor')>-1)ci.v=j;});hi=i;break;}}
+ if(hi<0||ci.d<0||ci.v<0)return [];var out=[];
+ for(var k=hi+1;k<ls.length;k++){var cs2=ls[k].split(sep).map(function(x){return x.replace(/"/g,'').trim();});var m=/^(\d{2})\/(\d{2})\/(\d{4})/.exec(cs2[ci.d]||'');if(!m)continue;
+  var vs=cs2[ci.v]||'';if(sep===','&&cs2.length>ls[hi].split(sep).length){vs=cs2.slice(ci.v,ci.v+2).join(',');}
+  var v=parseN(vs);if(/^-|\(/.test(vs.trim())&&v>0)v=-v;out.push({dt:m[3]+'-'+m[2]+'-'+m[1],d:(ci.h>-1?cs2[ci.h]:'')||'Lançamento',v:v,id:''});}
+ return out;}
+function chaveLanc(x){return x.id?('id:'+x.id):(x.dt+'|'+x.d+'|'+x.v.toFixed(2));}
+function destPadrao(x){if(x.v<0)return 'sazonais';return /auren/i.test(x.d)?'auren_novos':'dgm_novos';}
+function dataBR(s){return s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);}
+function mostrarImport(lst){var area=document.getElementById('impArea');var ja=data.importados||[];
+ impLinhas=lst.map(function(x){var k=chaveLanc(x);var dup=ja.indexOf(k)>-1;return {x:x,k:k,dup:dup,ok:!dup,dest:destPadrao(x)};});
+ if(!impLinhas.length){area.style.display='';area.innerHTML='<div class="note">Não encontrei lançamentos nesse arquivo. Exporte o extrato do Inter em OFX ou CSV e tente de novo.</div>';return;}
+ var nd=impLinhas.filter(function(l){return l.dup;}).length;
+ area.style.display='';area.innerHTML='<div class="note">Encontrei <b>'+impLinhas.length+'</b> lançamentos'+(nd?(', '+nd+' já importados antes (desmarcados)'):'')+'. Saídas vão para contas a pagar e entradas para recebíveis; troque o destino onde precisar.</div>'+
+ '<div class="tw"><table><thead><tr><th></th><th>Data</th><th>Descrição</th><th class="num">Valor</th><th>Destino</th></tr></thead><tbody>'+
+ impLinhas.map(function(l,i){return '<tr><td><input type="checkbox" data-imp="'+i+'"'+(l.ok?' checked':'')+'></td><td>'+dataBR(l.x.dt)+(l.dup?' <span class="muted">(já importado)</span>':'')+'</td><td>'+esc(l.x.d)+'</td><td class="num '+(l.x.v<0?'neg':'pos')+'">'+brl(l.x.v)+'</td><td><select class="f" data-impd="'+i+'">'+DEST.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===l.dest?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></td></tr>';}).join('')+
+ '</tbody></table></div><div class="actions"><button class="btn" id="impOk">Importar selecionados</button><button class="btn ghost" id="impCancel">Cancelar</button></div>';}
+function confirmarImport(){var n=0,ja=data.importados||(data.importados=[]);
+ impLinhas.forEach(function(l){if(!l.ok||!l.dest)return;var x=l.x,v=Math.abs(x.v),mes=x.dt.slice(0,7),obs='Importado do Inter em '+dataBR(x.dt);
+  if(l.dest==='fixas')data.fixas.push({d:x.d,c:'Banco Inter',dia:String(parseInt(x.dt.slice(8,10),10)),v:v,s:'Pago',o:obs});
+  else if(l.dest==='sazonais')data.sazonais.push({d:x.d,m:mes,v:v,s:'Pago',o:obs});
+  else data[l.dest].push({n:x.d,ini:mes,meses:'1',v:v,s:'Confirmado',o:'Recebido no Inter em '+dataBR(x.dt)});
+  if(ja.indexOf(l.k)<0)ja.push(l.k);n++;});
+ Object.keys(data).forEach(render);recalc();save();
+ var area=document.getElementById('impArea');area.innerHTML='<div class="note"><b>'+n+'</b> lançamentos importados. Confira nas abas Valores a pagar e Valores a receber.</div>';impLinhas=[];}
+document.getElementById('impBtn').addEventListener('click',function(){document.getElementById('impFile').click();});
+document.getElementById('impFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){var t=decodeBuf(r.result);var lst=/<STMTTRN>/i.test(t)?lerOFX(t):lerCSV(t);mostrarImport(lst);e.target.value='';};r.readAsArrayBuffer(f);});
+document.addEventListener('change',function(e){var t=e.target;if(t.dataset.imp!=null){impLinhas[+t.dataset.imp].ok=t.checked;}else if(t.dataset.impd!=null){impLinhas[+t.dataset.impd].dest=t.value;}});
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='impOk')confirmarImport();else if(b.id==='impCancel'){document.getElementById('impArea').style.display='none';impLinhas=[];}});
 recalc();
 })();
 </script>
