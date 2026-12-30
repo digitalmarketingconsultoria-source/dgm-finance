@@ -74,13 +74,25 @@ select.f{cursor:pointer}
 .proj td{padding:9px 8px;white-space:nowrap}
 .proj td.n{text-align:right}
 .muted{color:var(--muted)}
+#m4:checked~#p4,#m5:checked~#p5,#m6:checked~#p6{display:block}
+#m4:checked~.main-tabs label[for=m4],#m5:checked~.main-tabs label[for=m5],#m6:checked~.main-tabs label[for=m6]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+#a3:checked~#qa3{display:block}
+#a3:checked~.tabs label[for=a3]{background:var(--gold2);color:var(--ink);border-color:var(--gold2)}
+.parc{display:flex;gap:4px;flex-wrap:wrap;min-width:200px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:4px 9px;font-size:12px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.chip.ok{background:#1f6f4a;border-color:var(--pos);color:#eafff3}
+.chip.sync{cursor:default}
+.fixo{display:inline-block;padding:7px 8px;color:var(--text);font-weight:600}
 </style>
 
 <main class="wrap">
 <input type="radio" name="main" id="m1" class="tabin" checked>
 <input type="radio" name="main" id="m2" class="tabin">
 <input type="radio" name="main" id="m3" class="tabin">
-<nav class="tabs main-tabs"><label for="m1">Valores a pagar</label><label for="m2">Valores a receber</label><label for="m3">Projeção</label></nav>
+<input type="radio" name="main" id="m4" class="tabin">
+<input type="radio" name="main" id="m5" class="tabin">
+<input type="radio" name="main" id="m6" class="tabin">
+<nav class="tabs main-tabs"><label for="m1">Valores a pagar</label><label for="m2">Valores a receber</label><label for="m3">Projeção</label><label for="m4">Boletos</label><label for="m5">Notas fiscais</label><label for="m6">Retrospectiva</label></nav>
 
 <div class="note"><b>Como usar:</b> todos os campos das tabelas são editáveis, como na aba de precificação. Os valores que estão aqui são exemplos para você trocar pelos reais. O que você digita fica salvo no Drive da DGM, aparece em todos os aparelhos e a projeção se recalcula sozinha. A primeira aba ficou como <b>Valores a pagar</b> (no pedido, as duas abas estavam como "Valores a receber"). Na projeção entram só os contratos com status <b>Confirmado</b>; os que estão em negociação aparecem à parte.</div>
 <div class="box" id="impBox"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3 style="margin:0 0 4px">Importar extrato do Inter</h3><div class="muted" style="font-size:13px">No app do Inter, exporte o extrato em OFX ou CSV e escolha o arquivo aqui. Você confere cada lançamento antes de importar.</div></div>
@@ -101,7 +113,7 @@ select.f{cursor:pointer}
 <div class="sub" id="q11"><div class="box">
 <h3>Contas fixas (todo mês)</h3>
 <div class="tw"><table data-key="fixas">
-<thead><tr><th>Descrição</th><th>Categoria</th><th>Vencimento (dia)</th><th>Valor mensal (R$)</th><th>Status</th><th>Observações</th><th></th></tr></thead>
+<thead><tr><th>Descrição</th><th>Vencimento (dia)</th><th>Valor mensal (R$)</th><th>Status</th><th>Observações</th><th></th></tr></thead>
 <tbody>
 <tr><td><input class="f" data-k="d" value="Aluguel / coworking"></td><td><input class="f" data-k="c" value="Estrutura"></td><td><input class="f num" data-k="dia" inputmode="numeric" value="10"></td><td><input class="f num" data-k="v" inputmode="decimal" value="1.200,00"></td><td><select class="f" data-k="s"><option selected>Pendente</option><option>Pago</option></select></td><td><input class="f" data-k="o" value=""></td><td><button class="del" title="Excluir linha">×</button></td></tr>
 <tr><td><input class="f" data-k="d" value="Internet e telefone"></td><td><input class="f" data-k="c" value="Estrutura"></td><td><input class="f num" data-k="dia" inputmode="numeric" value="15"></td><td><input class="f num" data-k="v" inputmode="decimal" value="250,00"></td><td><select class="f" data-k="s"><option selected>Pendente</option><option>Pago</option></select></td><td><input class="f" data-k="o" value=""></td><td><button class="del" title="Excluir linha">×</button></td></tr>
@@ -110,7 +122,7 @@ select.f{cursor:pointer}
 <tr><td><input class="f" data-k="d" value="DAS / impostos"></td><td><input class="f" data-k="c" value="Impostos"></td><td><input class="f num" data-k="dia" inputmode="numeric" value="20"></td><td><input class="f num" data-k="v" inputmode="decimal" value="80,00"></td><td><select class="f" data-k="s"><option selected>Pendente</option><option>Pago</option></select></td><td><input class="f" data-k="o" value=""></td><td><button class="del" title="Excluir linha">×</button></td></tr>
 <tr><td><input class="f" data-k="d" value="ADS e divulgação da DGM"></td><td><input class="f" data-k="c" value="Marketing"></td><td><input class="f num" data-k="dia" inputmode="numeric" value="1"></td><td><input class="f num" data-k="v" inputmode="decimal" value="500,00"></td><td><select class="f" data-k="s"><option selected>Pendente</option><option>Pago</option></select></td><td><input class="f" data-k="o" value=""></td><td><button class="del" title="Excluir linha">×</button></td></tr>
 </tbody>
-<tfoot><tr><td colspan="3">Total por mês</td><td class="num" id="t-fixas">R$ 3.080,00</td><td colspan="3"></td></tr></tfoot>
+<tfoot><tr><td colspan="2">Total por mês</td><td class="num" id="t-fixas">R$ 3.080,00</td><td colspan="3"></td></tr></tfoot>
 </table></div>
 <div class="actions"><button class="btn" data-add="fixas">+ Adicionar conta fixa</button></div>
 </div></div>
@@ -141,56 +153,66 @@ select.f{cursor:pointer}
 <input type="radio" name="sub2" id="r1" class="tabin" checked>
 <input type="radio" name="sub2" id="r2" class="tabin">
 <nav class="tabs"><label for="r1">Recebíveis Auren</label><label for="r2">Recebíveis DGM</label></nav>
+<div class="box" id="ctBox"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3 style="margin:0 0 4px">Importar contrato</h3><div class="muted" style="font-size:13px">Escolha o contrato do seller (PDF, Word ou texto). O app lê as condições de pagamento e você confere antes de adicionar.</div></div><button class="btn" id="ctBtn">Importar contrato</button><input type="file" id="ctFile" accept=".pdf,.docx,.txt" style="display:none"></div><div id="ctArea" style="display:none;margin-top:12px"></div></div>
 
 <div class="sub" id="qa">
 <input type="radio" name="sub2a" id="a1" class="tabin" checked>
 <input type="radio" name="sub2a" id="a2" class="tabin">
-<nav class="tabs small"><label for="a1">Novos contratos</label><label for="a2">Renovações</label></nav>
+<input type="radio" name="sub2a" id="a3" class="tabin">
+<nav class="tabs small"><label for="a1">Novos contratos</label><label for="a2">Renovações</label><label for="a3">Planilha da Auren</label></nav>
+<div class="note"><b>Repasse da Auren:</b> no cartão, a Auren repassa em 4 parcelas, mesmo que o seller parcele em 6 ou 10. No boleto ou Pix + boleto, o repasse segue o número de boletos combinado com o seller. Os meses saem sozinhos do início e do término. Contratos novos a partir de janeiro de 2027 entram com R$ 700,00 por mês. Quando o extrato do Inter mostrar o pagamento, a parcela fica marcada como recebida.</div>
 <div class="sub2" id="qa1"><div class="box"><h3>Auren · Novos contratos</h3>
-<div class="tw"><table data-key="auren_novos">
-<thead><tr><th>Seller / cliente</th><th>Início</th><th>Meses</th><th>Valor mensal (R$)</th><th>Status</th><th>Observações</th><th></th></tr></thead>
+<div class="tw"><table data-key="auren_novos" style="min-width:1350px">
+<thead><tr><th>Seller / cliente</th><th>Forma de pagamento</th><th>Entrada Pix (R$)</th><th>Parcelas do seller</th><th>Início</th><th>Término</th><th>Meses</th><th>Valor mensal a receber (R$)</th><th>Status</th><th>Recebimentos (toque para marcar)</th><th>Observações</th><th></th></tr></thead>
 <tbody>
 <tr><td><input class="f" data-k="n" value="Seller exemplo 1"></td><td><input class="f" type="month" data-k="ini" value="2027-01"></td><td><input class="f num" data-k="meses" inputmode="numeric" value="4"></td><td><input class="f num" data-k="v" inputmode="decimal" value="1.800,00"></td><td><select class="f" data-k="s"><option selected>Confirmado</option><option>Em negociação</option><option>Encerrado</option></select></td><td><input class="f" data-k="o" value=""></td><td><button class="del" title="Excluir linha">×</button></td></tr>
 <tr><td><input class="f" data-k="n" value="Seller exemplo 2"></td><td><input class="f" type="month" data-k="ini" value="2027-02"></td><td><input class="f num" data-k="meses" inputmode="numeric" value="4"></td><td><input class="f num" data-k="v" inputmode="decimal" value="1.800,00"></td><td><select class="f" data-k="s"><option selected>Confirmado</option><option>Em negociação</option><option>Encerrado</option></select></td><td><input class="f" data-k="o" value=""></td><td><button class="del" title="Excluir linha">×</button></td></tr>
 </tbody>
-<tfoot><tr><td colspan="3">Mensalidades confirmadas</td><td class="num" id="t-auren_novos">R$ 3.600,00</td><td colspan="3"></td></tr></tfoot>
+<tfoot><tr><td colspan="7">Valor mensal dos confirmados (soma)</td><td class="num" id="t-auren_novos">R$ 0,00</td><td colspan="4"></td></tr></tfoot>
 </table></div>
 <div class="actions"><button class="btn" data-add="auren_novos">+ Adicionar novo contrato</button></div>
 </div></div>
 <div class="sub2" id="qa2"><div class="box"><h3>Auren · Renovações</h3>
-<div class="tw"><table data-key="auren_renov">
-<thead><tr><th>Seller / cliente</th><th>Início</th><th>Meses</th><th>Valor mensal (R$)</th><th>Status</th><th>Observações</th><th></th></tr></thead>
+<div class="tw"><table data-key="auren_renov" style="min-width:1350px">
+<thead><tr><th>Seller / cliente</th><th>Forma de pagamento</th><th>Entrada Pix (R$)</th><th>Parcelas do seller</th><th>Início</th><th>Término</th><th>Meses</th><th>Valor mensal a receber (R$)</th><th>Status</th><th>Recebimentos (toque para marcar)</th><th>Observações</th><th></th></tr></thead>
 <tbody>
 <tr><td><input class="f" data-k="n" value="Seller exemplo 3"></td><td><input class="f" type="month" data-k="ini" value="2027-01"></td><td><input class="f num" data-k="meses" inputmode="numeric" value="4"></td><td><input class="f num" data-k="v" inputmode="decimal" value="1.500,00"></td><td><select class="f" data-k="s"><option selected>Confirmado</option><option>Em negociação</option><option>Encerrado</option></select></td><td><input class="f" data-k="o" value=""></td><td><button class="del" title="Excluir linha">×</button></td></tr>
 <tr><td><input class="f" data-k="n" value="Seller exemplo 4"></td><td><input class="f" type="month" data-k="ini" value="2027-03"></td><td><input class="f num" data-k="meses" inputmode="numeric" value="6"></td><td><input class="f num" data-k="v" inputmode="decimal" value="1.500,00"></td><td><select class="f" data-k="s"><option selected>Confirmado</option><option>Em negociação</option><option>Encerrado</option></select></td><td><input class="f" data-k="o" value=""></td><td><button class="del" title="Excluir linha">×</button></td></tr>
 </tbody>
-<tfoot><tr><td colspan="3">Mensalidades confirmadas</td><td class="num" id="t-auren_renov">R$ 3.000,00</td><td colspan="3"></td></tr></tfoot>
+<tfoot><tr><td colspan="7">Valor mensal dos confirmados (soma)</td><td class="num" id="t-auren_renov">R$ 0,00</td><td colspan="4"></td></tr></tfoot>
 </table></div>
 <div class="actions"><button class="btn" data-add="auren_renov">+ Adicionar renovação</button></div>
 </div></div>
+<div class="sub2" id="qa3"><div class="box"><h3>Planilha da Auren (repasses do mês)</h3>
+<div class="note">Todo início de mês, importe a planilha de recebíveis que a Auren manda (Excel ou CSV). Você confere as colunas antes de importar. As linhas com status <b>Recebido</b> aparecem como parcela recebida no contrato do seller.</div>
+<div class="actions" style="margin:0 0 10px"><button class="btn" id="plBtn">Importar planilha da Auren</button><input type="file" id="plFile" accept=".xlsx,.xls,.csv" style="display:none"></div>
+<div id="plArea" style="display:none;margin-bottom:12px"></div>
+<div class="tw"><table data-key="planilha_auren" style="min-width:950px"><thead><tr><th>Seller</th><th>Mês</th><th>Parcela nº</th><th>Valor (R$)</th><th>Forma</th><th>Status</th><th>Observações</th><th></th></tr></thead><tbody></tbody><tfoot><tr><td colspan="3">Total</td><td class="num" id="t-planilha_auren">R$ 0,00</td><td colspan="4"></td></tr></tfoot></table></div>
+<div class="actions"><button class="btn" data-add="planilha_auren">+ Adicionar linha</button></div></div></div>
 </div>
 
 <div class="sub" id="qb">
 <input type="radio" name="sub2b" id="b1" class="tabin" checked>
 <input type="radio" name="sub2b" id="b2" class="tabin">
 <nav class="tabs small"><label for="b1">Novos contratos</label><label for="b2">Renovações</label></nav>
+<div class="note">Na DGM o recebimento é sempre por <b>Pix</b>. Marque cada parcela em Recebimentos quando o Pix entrar.</div>
 <div class="sub2" id="qb1"><div class="box"><h3>DGM · Novos contratos</h3>
-<div class="tw"><table data-key="dgm_novos">
-<thead><tr><th>Seller / cliente</th><th>Início</th><th>Meses</th><th>Valor mensal (R$)</th><th>Status</th><th>Observações</th><th></th></tr></thead>
+<div class="tw"><table data-key="dgm_novos" style="min-width:1100px">
+<thead><tr><th>Seller / cliente</th><th>Forma de pagamento</th><th>Início</th><th>Término</th><th>Meses</th><th>Valor mensal a receber (R$)</th><th>Status</th><th>Recebimentos (toque para marcar)</th><th>Observações</th><th></th></tr></thead>
 <tbody>
 <tr><td><input class="f" data-k="n" value="Seller exemplo 5"></td><td><input class="f" type="month" data-k="ini" value="2027-01"></td><td><input class="f num" data-k="meses" inputmode="numeric" value="6"></td><td><input class="f num" data-k="v" inputmode="decimal" value="2.000,00"></td><td><select class="f" data-k="s"><option selected>Confirmado</option><option>Em negociação</option><option>Encerrado</option></select></td><td><input class="f" data-k="o" value=""></td><td><button class="del" title="Excluir linha">×</button></td></tr>
 </tbody>
-<tfoot><tr><td colspan="3">Mensalidades confirmadas</td><td class="num" id="t-dgm_novos">R$ 2.000,00</td><td colspan="3"></td></tr></tfoot>
+<tfoot><tr><td colspan="5">Valor mensal dos confirmados (soma)</td><td class="num" id="t-dgm_novos">R$ 0,00</td><td colspan="4"></td></tr></tfoot>
 </table></div>
 <div class="actions"><button class="btn" data-add="dgm_novos">+ Adicionar novo contrato</button></div>
 </div></div>
 <div class="sub2" id="qb2"><div class="box"><h3>DGM · Renovações</h3>
-<div class="tw"><table data-key="dgm_renov">
-<thead><tr><th>Seller / cliente</th><th>Início</th><th>Meses</th><th>Valor mensal (R$)</th><th>Status</th><th>Observações</th><th></th></tr></thead>
+<div class="tw"><table data-key="dgm_renov" style="min-width:1100px">
+<thead><tr><th>Seller / cliente</th><th>Forma de pagamento</th><th>Início</th><th>Término</th><th>Meses</th><th>Valor mensal a receber (R$)</th><th>Status</th><th>Recebimentos (toque para marcar)</th><th>Observações</th><th></th></tr></thead>
 <tbody>
 <tr><td><input class="f" data-k="n" value="Seller exemplo 6"></td><td><input class="f" type="month" data-k="ini" value="2027-02"></td><td><input class="f num" data-k="meses" inputmode="numeric" value="4"></td><td><input class="f num" data-k="v" inputmode="decimal" value="1.700,00"></td><td><select class="f" data-k="s"><option selected>Confirmado</option><option>Em negociação</option><option>Encerrado</option></select></td><td><input class="f" data-k="o" value=""></td><td><button class="del" title="Excluir linha">×</button></td></tr>
 </tbody>
-<tfoot><tr><td colspan="3">Mensalidades confirmadas</td><td class="num" id="t-dgm_renov">R$ 1.700,00</td><td colspan="3"></td></tr></tfoot>
+<tfoot><tr><td colspan="5">Valor mensal dos confirmados (soma)</td><td class="num" id="t-dgm_renov">R$ 0,00</td><td colspan="4"></td></tr></tfoot>
 </table></div>
 <div class="actions"><button class="btn" data-add="dgm_renov">+ Adicionar renovação</button></div>
 </div></div>
@@ -261,6 +283,41 @@ select.f{cursor:pointer}
 <div class="note"><b>Leitura da projeção:</b> os meses em que o saldo cai são os meses sem contrato confirmado. Cada renovação que você fechar e lançar como Confirmado entra na conta na hora.</div>
 </section>
 
+<!-- ============ BOLETOS ============ -->
+<section class="panel" id="p4">
+<div class="cards">
+<div class="card"><div class="lbl">Gerados em <span class="mesAtual">este mês</span></div><div class="val" id="c-bol-ger">R$ 0,00</div></div>
+<div class="card"><div class="lbl">Pagos em <span class="mesAtual">este mês</span></div><div class="val pos" id="c-bol-pago">R$ 0,00</div></div>
+<div class="card"><div class="lbl">Em aberto (gerados e vencidos)</div><div class="val" id="c-bol-aberto">R$ 0,00</div></div>
+</div>
+<div class="note">Boletos são só da Auren. Cada boleto marcado como <b>Pago</b> aparece como parcela recebida em Recebíveis Auren, pelo nome do seller e pelo número da parcela (ou pelo mês do pagamento, se a parcela ficar em branco).</div>
+<div class="box"><h3>Boletos gerados e pagos (Auren)</h3>
+<div class="tw"><table data-key="boletos" style="min-width:1050px"><thead><tr><th>Seller</th><th>Parcela nº</th><th>Valor (R$)</th><th>Gerado em</th><th>Vencimento</th><th>Pago em</th><th>Status</th><th>Observações</th><th></th></tr></thead><tbody></tbody><tfoot><tr><td colspan="2">Total lançado</td><td class="num" id="t-boletos">R$ 0,00</td><td colspan="6"></td></tr></tfoot></table></div>
+<div class="actions"><button class="btn" data-add="boletos">+ Adicionar boleto</button></div></div>
+</section>
+
+<!-- ============ NOTAS FISCAIS ============ -->
+<section class="panel" id="p5">
+<div class="cards">
+<div class="card"><div class="lbl">Notas pendentes</div><div class="val" id="c-nf-pend">R$ 0,00</div><div class="muted" style="font-size:12px;margin-top:4px" id="n-nf-pend"></div></div>
+<div class="card"><div class="lbl">Emitidas em <span class="mesAtual">este mês</span></div><div class="val pos" id="c-nf-emit">R$ 0,00</div></div>
+<div class="card"><div class="lbl">Notas de <span class="mesAtual">este mês</span></div><div class="val" id="c-nf-mes">R$ 0,00</div></div>
+</div>
+<div class="box"><h3>Controle de notas fiscais</h3>
+<div class="tw"><table data-key="notas" style="min-width:1050px"><thead><tr><th>Mês de referência</th><th>Tipo</th><th>Seller (ou geral)</th><th>Valor (R$)</th><th>Emitida em</th><th>Nº da nota</th><th>Status</th><th>Observações</th><th></th></tr></thead><tbody></tbody><tfoot><tr><td colspan="3">Total lançado</td><td class="num" id="t-notas">R$ 0,00</td><td colspan="5"></td></tr></tfoot></table></div>
+<div class="actions"><button class="btn" data-add="notas">+ Adicionar nota</button></div></div>
+</section>
+
+<!-- ============ RETROSPECTIVA ============ -->
+<section class="panel" id="p6">
+<div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Retrospectiva do ano, mês a mês</h3><label class="muted" for="rtAno">Ano</label><select class="f" id="rtAno" style="width:auto"></select></div>
+<div class="cards" id="rtCards"></div>
+<div class="box"><h3>Entradas e saídas por mês</h3><div id="rtChart1"></div></div>
+<div class="box"><h3>Entradas por origem: Auren e DGM</h3><div id="rtChart2"></div></div>
+<div class="box"><h3>Balanço mês a mês</h3><div class="tw"><table class="proj" id="rtTable"></table></div></div>
+<div class="note"><b>Como ler:</b> entradas previstas são os contratos confirmados em cada mês. Entradas recebidas são as parcelas marcadas como recebidas (à mão, pelo boleto pago, pela planilha da Auren ou pelo extrato do Inter). Saídas são as contas fixas do mês mais as sazonais daquele mês.</div>
+</section>
+
 <div class="box" id="syncBox"><h3>Sincronização entre aparelhos</h3>
 <div class="note" style="margin-bottom:10px">Os valores ficam guardados no Drive da DGM e aparecem em todos os aparelhos onde o app tem a chave. Situação: <b id="syncMsg">—</b></div>
 <div id="keyBox" style="display:none;gap:8px;flex-wrap:wrap;align-items:center"><input class="f" id="keyIn" placeholder="Cole aqui a chave de sincronização" style="min-width:260px;flex:1"> <button class="btn" id="saveKey">Ligar sincronização</button></div>
@@ -273,19 +330,25 @@ select.f{cursor:pointer}
 (function(){
 var KEY='dgm-financeiro-v1';
 var SEL_PAG='Pendente|Pago', SEL_REC='Confirmado|Em negociação|Encerrado';
+var FP_A='|Cartão|Pix + boleto|Boleto';
 var COLS={
- fixas:[['d','text'],['c','text'],['dia','int'],['v','money'],['s','sel:'+SEL_PAG],['o','text']],
+ fixas:[['d','text'],['dia','int'],['v','money'],['s','sel:'+SEL_PAG],['o','text']],
  sazonais:[['d','text'],['m','month'],['v','money'],['s','sel:'+SEL_PAG],['o','text']],
- rec:[['n','text'],['ini','month'],['meses','int'],['v','money'],['s','sel:'+SEL_REC],['o','text']]
+ auren:[['n','text'],['fp','sel:'+FP_A],['ent','money'],['ps','int'],['ini','month'],['fim','month'],['meses','auto'],['v','money'],['s','sel:'+SEL_REC],['rc','parc'],['o','text']],
+ dgm:[['n','text'],['fp','fixed:Pix'],['ini','month'],['fim','month'],['meses','auto'],['v','money'],['s','sel:'+SEL_REC],['rc','parc'],['o','text']],
+ planilha_auren:[['n','text'],['m','month'],['parc','int'],['v','money'],['fp','sel:'+FP_A+'|Pix'],['st','sel:A receber|Recebido'],['o','text']],
+ boletos:[['n','text'],['parc','int'],['v','money'],['dg','date'],['dv','date'],['dp','date'],['st','sel:Gerado|Pago|Vencido|Cancelado'],['o','text']],
+ notas:[['m','month'],['tp','sel:Por seller|Nota geral'],['n','text'],['v','money'],['de','date'],['num','text'],['st','sel:Pendente|Emitida|Cancelada'],['o','text']]
 };
 var REC=['auren_novos','auren_renov','dgm_novos','dgm_renov'];
-function colsOf(k){return COLS[k]||COLS.rec;}
-var BLANK={fixas:{d:'',c:'',dia:'',v:0,s:'Pendente',o:''},sazonais:{d:'',m:'',v:0,s:'Pendente',o:''},rec:{n:'',ini:'',meses:'',v:0,s:'Confirmado',o:''}};
+function colsOf(k){return COLS[k]||(k.indexOf('auren_')===0?COLS.auren:COLS.dgm);}
+var BLANK={fixas:{d:'',dia:'',v:0,s:'Pendente',o:''},sazonais:{d:'',m:'',v:0,s:'Pendente',o:''},auren:{n:'',fp:'',ent:0,ps:'',ini:'',fim:'',meses:'',v:700,s:'Confirmado',rc:'',o:''},dgm:{n:'',fp:'Pix',ini:'',fim:'',meses:'',v:0,s:'Confirmado',rc:'',o:''},planilha_auren:{n:'',m:'',parc:'',v:0,fp:'',st:'A receber',o:''},boletos:{n:'',parc:'',v:0,dg:'',dv:'',dp:'',st:'Gerado',o:''},notas:{m:'',tp:'Por seller',n:'',v:0,de:'',num:'',st:'Pendente',o:''}};
+function blankOf(k){return JSON.parse(JSON.stringify(BLANK[k]||(k.indexOf('auren_')===0?BLANK.auren:BLANK.dgm)));}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function parseN(s){if(typeof s==='number')return s;s=String(s||'').replace(/[^\d,.-]/g,'');if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');var n=parseFloat(s);return isNaN(n)?0:n;}
 function fmtN(n){return (Number(n)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function brl(n){n=Number(n)||0;return (n<0?'-':'')+'R$ '+fmtN(Math.abs(n));}
-function readTable(t){var cols=colsOf(t.dataset.key),rows=[];t.querySelectorAll('tbody tr').forEach(function(tr){var r={};cols.forEach(function(c){var el=tr.querySelector('[data-k="'+c[0]+'"]');var v=el?el.value:'';r[c[0]]=c[1]==='money'?parseN(v):v;});rows.push(r);});return rows;}
+function readTable(t){var cols=colsOf(t.dataset.key),rows=[];t.querySelectorAll('tbody tr').forEach(function(tr){var r={};cols.forEach(function(c){var el=tr.querySelector('[data-k="'+c[0]+'"]');var v=el?((el.dataset&&el.dataset.v!==undefined)?el.dataset.v:el.value):'';r[c[0]]=c[1]==='money'?parseN(v):v;});rows.push(r);});return rows;}
 var data={};
 document.querySelectorAll('table[data-key]').forEach(function(t){data[t.dataset.key]=readTable(t);});
 var EXAMPLE=JSON.parse(JSON.stringify(data));
@@ -293,17 +356,43 @@ function cell(c,val){var k=c[0],tp=c[1];
  if(tp==='money')return '<input class="f num" data-k="'+k+'" inputmode="decimal" value="'+fmtN(val)+'">';
  if(tp==='int')return '<input class="f num" data-k="'+k+'" inputmode="numeric" value="'+esc(val)+'">';
  if(tp==='month')return '<input class="f" type="month" data-k="'+k+'" value="'+esc(val)+'">';
- if(tp.indexOf('sel:')===0){return '<select class="f" data-k="'+k+'">'+tp.slice(4).split('|').map(function(o){return '<option'+(o===val?' selected':'')+'>'+o+'</option>';}).join('')+'</select>';}
+ if(tp==='date')return '<input class="f" type="date" data-k="'+k+'" value="'+esc(val)+'">';
+ if(tp.indexOf('fixed:')===0){var fx=tp.slice(6);return '<span class="fixo" data-k="'+k+'" data-v="'+esc(fx)+'">'+esc(fx)+'</span>';}
+ if(tp==='auto')return '<span class="fixo" data-k="'+k+'" data-v="'+esc(val)+'">'+esc(val||'—')+'</span>';
+ if(tp==='parc')return '<div class="parc" data-k="'+k+'" data-v="'+esc(val)+'"></div>';
+ if(tp.indexOf('sel:')===0){return '<select class="f" data-k="'+k+'">'+tp.slice(4).split('|').map(function(o){return '<option value="'+esc(o)+'"'+(o===(val||'')?' selected':'')+'>'+(o===''?'—':o)+'</option>';}).join('')+'</select>';}
  return '<input class="f" data-k="'+k+'" value="'+esc(val)+'">';}
-function render(k){var t=document.querySelector('table[data-key="'+k+'"]');if(!t)return;var cols=colsOf(k);
+function render(k){var t=document.querySelector('table[data-key="'+k+'"]');if(!t)return;var cols=colsOf(k);if(REC.indexOf(k)>-1)normRec(k);
  t.querySelector('tbody').innerHTML=(data[k]||[]).map(function(r){return '<tr>'+cols.map(function(c){return '<td>'+cell(c,r[c[0]])+'</td>';}).join('')+'<td><button class="del" title="Excluir linha">×</button></td></tr>';}).join('');}
 function sum(a,f){return a.reduce(function(s,r){return s+(f?f(r):0);},0);}
 function mi(s){var m=/^(\d{4})-(\d{2})/.exec(s||'');return m?(+m[1])*12+(+m[2]-1):null;}
 var MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 function lbl(i){return MES[i%12]+'/'+Math.floor(i/12);}
 function setT(id,v,color){var e=document.getElementById(id);if(!e)return;e.textContent=brl(v);if(color){e.classList.toggle('pos',v>=0);e.classList.toggle('neg',v<0);}}
+function pad2(n){return (n<10?'0':'')+n;}
+function toMonth(i){return Math.floor(i/12)+'-'+pad2(i%12+1);}
+function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
+function normRec(k){(data[k]||[]).forEach(function(r){var a=mi(r.ini),n=parseInt(r.meses,10)||0;if(a!==null&&!r.fim&&n>0)r.fim=toMonth(a+n-1);var b=mi(r.fim);if(a!==null&&b!==null&&b>=a)r.meses=String(b-a+1);if(r.rc==null)r.rc='';});}
+function pagosSync(nome){var key=norm(nome),out=[];if(!key)return out;
+ (data.boletos||[]).forEach(function(b){if(b.st==='Pago'&&norm(b.n)===key)out.push({p:parseInt(b.parc,10)||0,m:mi(b.dp),src:'boleto pago'});});
+ (data.planilha_auren||[]).forEach(function(b){if(b.st==='Recebido'&&norm(b.n)===key)out.push({p:parseInt(b.parc,10)||0,m:mi(b.m),src:'planilha da Auren'});});
+ return out;}
+function rcSet(r){return String(r.rc||'').split(',').filter(Boolean).map(Number);}
+function parcRecebida(k,r,j){var a=mi(r.ini);if(rcSet(r).indexOf(j+1)>-1)return 'manual';if(k.indexOf('auren_')!==0)return '';
+ var ps=pagosSync(r.n);for(var i=0;i<ps.length;i++){var x=ps[i];if(x.p?x.p===j+1:(x.m!==null&&x.m===a+j))return x.src;}return '';}
+function paintParc(){REC.forEach(function(k){var t=document.querySelector('table[data-key="'+k+'"]');if(!t)return;
+ t.querySelectorAll('tbody tr').forEach(function(tr,i){var r=(data[k]||[])[i];var d=tr.querySelector('.parc');var mz=tr.querySelector('[data-k="meses"]');if(!r||!d)return;
+  if(mz){mz.dataset.v=r.meses||'';mz.textContent=r.meses||'—';}
+  d.dataset.v=r.rc||'';var a=mi(r.ini),n=parseInt(r.meses,10)||0;
+  if(a===null||!n){d.innerHTML='<span class="muted" style="font-size:12px">Preencha início e término</span>';return;}
+  var h='';for(var j=0;j<n;j++){var q=parcRecebida(k,r,j),sy=q&&q!=='manual';h+='<button type="button" class="chip'+(q?' ok':'')+(sy?' sync':'')+'" data-p="'+(j+1)+'" title="'+(sy?('Recebida pelo '+q):(q?'Recebida (toque para desmarcar)':'Toque para marcar como recebida'))+'">'+(j+1)+'ª '+lbl(a+j)+(q?' ✓':'')+'</button>';}
+  d.innerHTML=h;});});}
+function autoFill(el){var k=el.dataset.k,t=el.closest('table[data-key]');if(!t||t.dataset.key.indexOf('auren_')!==0||['fp','ps','ini'].indexOf(k)<0)return;
+ var tr=el.closest('tr'),g=function(x){return tr.querySelector('[data-k="'+x+'"]');};var fp=g('fp').value,ps=parseInt(g('ps').value,10)||0,ini=g('ini').value,fim=g('fim');
+ if(!ini||fim.value)return;var n=fp==='Cartão'?4:((fp==='Boleto'||fp==='Pix + boleto')?ps:0);if(n>0)fim.value=toMonth(mi(ini)+n-1);}
 function recIn(list,m,st){return sum(list,function(r){var a=mi(r.ini),n=parseInt(r.meses,10)||0;return (r.s===st&&a!==null&&m>=a&&m<a+n)?parseN(r.v):0;});}
 function recalc(){
+ REC.forEach(normRec);paintParc();
  var fix=sum(data.fixas,function(r){return parseN(r.v);});
  setT('t-fixas',fix);setT('c-fixas',fix);
  setT('c-pend',sum(data.fixas,function(r){return r.s==='Pago'?0:parseN(r.v);}));
@@ -315,6 +404,15 @@ function recalc(){
  var au1=recIn(A0,cm,'Confirmado'),dg1=recIn(D0,cm,'Confirmado'),au2=recIn(A0,cm+1,'Confirmado'),dg2=recIn(D0,cm+1,'Confirmado');
  setT('c-auren',au1);setT('c-dgm',dg1);setT('c-rec',au1+dg1);
  document.querySelectorAll('.mesAtual').forEach(function(e){e.textContent=lbl(cm);});
+  var sv=function(r){return parseN(r.v);};
+  ['planilha_auren','boletos','notas'].forEach(function(k){setT('t-'+k,sum(data[k]||[],sv));});
+  var B=data.boletos||[],NF=data.notas||[];
+  setT('c-bol-ger',sum(B,function(r){return mi(r.dg)===cm?parseN(r.v):0;}));
+  setT('c-bol-pago',sum(B,function(r){return (r.st==='Pago'&&mi(r.dp)===cm)?parseN(r.v):0;}));
+  setT('c-bol-aberto',sum(B,function(r){return (r.st==='Gerado'||r.st==='Vencido')?parseN(r.v):0;}));
+  var pend=NF.filter(function(r){return r.st==='Pendente';});setT('c-nf-pend',sum(pend,sv));var ep=document.getElementById('n-nf-pend');if(ep)ep.textContent=pend.length+(pend.length===1?' nota pendente':' notas pendentes');
+  setT('c-nf-emit',sum(NF,function(r){return (r.st==='Emitida'&&mi(r.de)===cm)?parseN(r.v):0;}));
+  setT('c-nf-mes',sum(NF,function(r){return (mi(r.m)===cm&&r.st!=='Cancelada')?parseN(r.v):0;}));
  [['n-auren',au2],['n-dgm',dg2],['n-rec',au2+dg2]].forEach(function(x){var e=document.getElementById(x[0]);if(e)e.textContent='Em '+lbl(cm+1)+': '+brl(x[1]);});
  var now=new Date(),start=now.getFullYear()*12+now.getMonth()+1;
  var aur=data.auren_novos.concat(data.auren_renov),dgm=data.dgm_novos.concat(data.dgm_renov),all=aur.concat(dgm);
@@ -363,12 +461,12 @@ try{var s=localStorage.getItem(KEY);if(s){var p=JSON.parse(s);Object.keys(data).
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){if(meta().pend)enviar();else baixar();}});
 setInterval(function(){if(document.visibilityState==='visible'&&!meta().pend)baixar();},45000);
 setTimeout(function(){mostrarCopia();if(!chave()){msg('Salvo só neste aparelho');return;}baixar();},50);
-function sync(el){var t=el.closest('table[data-key]');if(!t)return false;data[t.dataset.key]=readTable(t);return true;}
+function sync(el){var t=el.closest('table[data-key]');if(!t)return false;autoFill(el);data[t.dataset.key]=readTable(t);return true;}
 document.addEventListener('input',function(e){if(sync(e.target)){recalc();save();}});
 document.addEventListener('change',function(e){var el=e.target;if(el.classList.contains('num')&&el.getAttribute('inputmode')==='decimal')el.value=fmtN(parseN(el.value));if(sync(el)){recalc();save();}});
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('del')){var t=b.closest('table[data-key]');b.closest('tr').remove();data[t.dataset.key]=readTable(t);recalc();save();}
- else if(b.dataset.add){var k=b.dataset.add;data[k].push(JSON.parse(JSON.stringify(BLANK[k]||BLANK.rec)));render(k);recalc();save();var rs=document.querySelectorAll('table[data-key="'+k+'"] tbody tr');if(rs.length)rs[rs.length-1].querySelector('input').focus();}
+ else if(b.dataset.add){var k=b.dataset.add;data[k].push(blankOf(k));render(k);recalc();save();var rs=document.querySelectorAll('table[data-key="'+k+'"] tbody tr');if(rs.length)rs[rs.length-1].querySelector('input').focus();}
  else if(b.id==='resetBtn'){if(confirm('Apagar o que você digitou e voltar aos valores de exemplo?')){data=JSON.parse(JSON.stringify(EXAMPLE));Object.keys(data).forEach(render);recalc();save();}}
  else if(b.id==='useCopy'){if(confirm('Trocar os dados da nuvem pela cópia guardada deste aparelho?')){try{var c=JSON.parse(localStorage.getItem(BK));aplicar(c);localStorage.removeItem(BK);save();mostrarCopia();}catch(x){}}}
  else if(b.id==='pullNow'){var mt=meta();if(mt.pend){try{localStorage.setItem(BK,localStorage.getItem(KEY)||'');}catch(x){}mt.pend=false;mt.legado=false;setMeta(mt);}mt=meta();mt.upd=-1;setMeta(mt);msg('Atualizando…');baixar();}
@@ -397,16 +495,16 @@ function chaveLanc(x){return x.id?('id:'+x.id):(x.dt+'|'+x.d+'|'+x.v.toFixed(2))
 function destPadrao(x){if(x.v<0)return 'sazonais';return /auren/i.test(x.d)?'auren_novos':'dgm_novos';}
 function dataBR(s){return s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);}
 function mostrarImport(lst){var area=document.getElementById('impArea');var ja=data.importados||[];
- impLinhas=lst.map(function(x){var k=chaveLanc(x);var dup=ja.indexOf(k)>-1;return {x:x,k:k,dup:dup,ok:!dup,dest:destPadrao(x)};});
+ impLinhas=lst.map(function(x){var k=chaveLanc(x);var dup=ja.indexOf(k)>-1;var mt=dup?null:acharVinculo(x);return {x:x,k:k,dup:dup,ok:!dup,dest:mt?'match':destPadrao(x),match:mt};});
  if(!impLinhas.length){area.style.display='';area.innerHTML='<div class="note">Não encontrei lançamentos nesse arquivo. Exporte o extrato do Inter em OFX ou CSV e tente de novo.</div>';return;}
  var nd=impLinhas.filter(function(l){return l.dup;}).length;
- area.style.display='';area.innerHTML='<div class="note">Encontrei <b>'+impLinhas.length+'</b> lançamentos'+(nd?(', '+nd+' já importados antes (desmarcados)'):'')+'. Saídas vão para contas a pagar e entradas para recebíveis; troque o destino onde precisar.</div>'+
+ area.style.display='';area.innerHTML='<div class="note">Encontrei <b>'+impLinhas.length+'</b> lançamentos'+(nd?(', '+nd+' já importados antes (desmarcados)'):'')+'. Entradas que batem com uma parcela de contrato já vêm para marcar como recebidas; as outras saídas vão para contas a pagar e entradas para recebíveis. Troque o destino onde precisar.</div>'+
  '<div class="tw"><table><thead><tr><th></th><th>Data</th><th>Descrição</th><th class="num">Valor</th><th>Destino</th></tr></thead><tbody>'+
- impLinhas.map(function(l,i){return '<tr><td><input type="checkbox" data-imp="'+i+'"'+(l.ok?' checked':'')+'></td><td>'+dataBR(l.x.dt)+(l.dup?' <span class="muted">(já importado)</span>':'')+'</td><td>'+esc(l.x.d)+'</td><td class="num '+(l.x.v<0?'neg':'pos')+'">'+brl(l.x.v)+'</td><td><select class="f" data-impd="'+i+'">'+DEST.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===l.dest?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></td></tr>';}).join('')+
+ impLinhas.map(function(l,i){return '<tr><td><input type="checkbox" data-imp="'+i+'"'+(l.ok?' checked':'')+'></td><td>'+dataBR(l.x.dt)+(l.dup?' <span class="muted">(já importado)</span>':'')+'</td><td>'+esc(l.x.d)+'</td><td class="num '+(l.x.v<0?'neg':'pos')+'">'+brl(l.x.v)+'</td><td><select class="f" data-impd="'+i+'">'+(l.match?'<option value="match" selected>'+esc(descVinculo(l.match))+'</option>':'')+DEST.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===l.dest?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></td></tr>';}).join('')+
  '</tbody></table></div><div class="actions"><button class="btn" id="impOk">Importar selecionados</button><button class="btn ghost" id="impCancel">Cancelar</button></div>';}
 function confirmarImport(){var n=0,ja=data.importados||(data.importados=[]);
- impLinhas.forEach(function(l){if(!l.ok||!l.dest)return;var x=l.x,v=Math.abs(x.v),mes=x.dt.slice(0,7),obs='Importado do Inter em '+dataBR(x.dt);
-  if(l.dest==='fixas')data.fixas.push({d:x.d,c:'Banco Inter',dia:String(parseInt(x.dt.slice(8,10),10)),v:v,s:'Pago',o:obs});
+ impLinhas.forEach(function(l){if(!l.ok||!l.dest)return;if(l.dest==='match'&&l.match){aplicarVinculo(l.match);if(ja.indexOf(l.k)<0)ja.push(l.k);n++;return;}var x=l.x,v=Math.abs(x.v),mes=x.dt.slice(0,7),obs='Importado do Inter em '+dataBR(x.dt);
+  if(l.dest==='fixas')data.fixas.push({d:x.d,dia:String(parseInt(x.dt.slice(8,10),10)),v:v,s:'Pago',o:obs});
   else if(l.dest==='sazonais')data.sazonais.push({d:x.d,m:mes,v:v,s:'Pago',o:obs});
   else data[l.dest].push({n:x.d,ini:mes,meses:'1',v:v,s:'Confirmado',o:'Recebido no Inter em '+dataBR(x.dt)});
   if(ja.indexOf(l.k)<0)ja.push(l.k);n++;});
@@ -417,6 +515,130 @@ document.getElementById('impFile').addEventListener('change',function(e){var f=e
  r.onload=function(){var t=decodeBuf(r.result);var lst=/<STMTTRN>/i.test(t)?lerOFX(t):lerCSV(t);mostrarImport(lst);e.target.value='';};r.readAsArrayBuffer(f);});
 document.addEventListener('change',function(e){var t=e.target;if(t.dataset.imp!=null){impLinhas[+t.dataset.imp].ok=t.checked;}else if(t.dataset.impd!=null){impLinhas[+t.dataset.impd].dest=t.value;}});
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='impOk')confirmarImport();else if(b.id==='impCancel'){document.getElementById('impArea').style.display='none';impLinhas=[];}});
+
+/* ===== Parcelas: toque para marcar ===== */
+document.addEventListener('click',function(e){var b=e.target.closest('button.chip');if(!b||b.classList.contains('sync'))return;var t=b.closest('table[data-key]'),tr=b.closest('tr');if(!t||!tr)return;
+ var k=t.dataset.key,i=[].indexOf.call(tr.parentNode.children,tr),r=data[k][i];if(!r)return;var p=+b.dataset.p,set=rcSet(r),ix=set.indexOf(p);
+ if(ix>-1)set.splice(ix,1);else set.push(p);set.sort(function(a,c){return a-c;});r.rc=set.join(',');recalc();save();});
+/* ===== Vincular extrato do Inter a parcelas ===== */
+function acharVinculo(x){if(x.v<=0)return null;var mx=mi(x.dt),dk=norm(x.d),cands=[];
+ REC.forEach(function(k){(data[k]||[]).forEach(function(r){var a=mi(r.ini),n=parseInt(r.meses,10)||0,v=parseN(r.v);if(a===null||!n||!v||Math.abs(v-x.v)>1)return;
+  for(var j=0;j<n;j++){if(Math.abs(a+j-mx)>1||parcRecebida(k,r,j))continue;cands.push({tipo:'parc',k:k,r:r,j:j,nome:!!norm(r.n)&&dk.indexOf(norm(r.n))>-1,dist:Math.abs(a+j-mx)});}});});
+ var comNome=cands.filter(function(c){return c.nome;}).sort(function(a,b){return a.dist-b.dist;});
+ if(comNome.length)return comNome[0];
+ var porLinha=[];cands.slice().sort(function(a,b){return a.dist-b.dist;}).forEach(function(c){if(!porLinha.some(function(x){return x.r===c.r;}))porLinha.push(c);});
+ if(porLinha.length===1)return porLinha[0];
+ if(/auren/i.test(x.d)){var rows=(data.planilha_auren||[]).filter(function(r){return r.st!=='Recebido'&&Math.abs(mi(r.m)-mx)<=1;});var tot=sum(rows,function(r){return parseN(r.v);});
+  if(rows.length&&Math.abs(tot-x.v)<=1)return {tipo:'plan',rows:rows};}
+ return null;}
+function descVinculo(m){if(!m)return '';return m.tipo==='parc'?('Marcar recebida: '+(m.j+1)+'ª parcela de '+(m.r.n||'contrato')):('Marcar recebido: '+m.rows.length+' linhas da planilha da Auren');}
+function aplicarVinculo(m){if(m.tipo==='parc'){var set=rcSet(m.r);if(set.indexOf(m.j+1)<0)set.push(m.j+1);set.sort(function(a,c){return a-c;});m.r.rc=set.join(',');m.r.s='Confirmado';}
+ else m.rows.forEach(function(r){r.st='Recebido';});}
+/* ===== Importar planilha da Auren ===== */
+function carregarScript(src,teste){return new Promise(function(ok,ko){if(teste())return ok();var sc=document.createElement('script');sc.src=src;sc.onload=function(){ok();};sc.onerror=function(){ko(new Error('falha ao carregar'));};document.head.appendChild(sc);});}
+function mesDe(v){if(v instanceof Date&&!isNaN(v))return toMonth(v.getFullYear()*12+v.getMonth());var t=String(v||'').trim(),m;
+ if((m=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(t))){var y=+m[3];if(y<100)y+=2000;return y+'-'+pad2(+m[2]);}
+ if((m=/^(\d{4})-(\d{2})/.exec(t)))return m[1]+'-'+m[2];
+ if((m=/^(\d{1,2})\/(\d{4})$/.exec(t)))return m[2]+'-'+pad2(+m[1]);
+ if((m=/^([a-zç]{3})[a-zç]*[\/\s-]+(\d{2,4})$/i.exec(t))){var ix=MES.indexOf(norm(m[1]).slice(0,3));if(ix>-1){var yy=+m[2];if(yy<100)yy+=2000;return yy+'-'+pad2(ix+1);}}
+ if(typeof v==='number'&&v>20000&&v<80000){var d=new Date(Math.round((v-25569)*86400000));return toMonth(d.getUTCFullYear()*12+d.getUTCMonth());}
+ return '';}
+var PL_CAMPOS=[['n','Seller / cliente',/seller|cliente|nome|empresa|razao|contratante|loja/],['m','Mês ou data',/venc|data|mes|compet|refer|periodo/],['parc','Parcela',/parcela|parc/],['v','Valor',/valor|repasse|liquido|total|montante/],['fp','Forma de pagamento',/forma|meio|tipo|cartao|boleto/],['st','Status',/status|situa|pago|baixa/]];
+var plRows=null,plHead=null;
+function lerTabelaArquivo(f){return f.arrayBuffer().then(function(buf){
+ if(/\.csv$/i.test(f.name)){var t=decodeBuf(buf);var ls=t.split(/\r?\n/).filter(function(l){return l.trim();});var sep=(ls[0]||'').split(';').length>=(ls[0]||'').split(',').length?';':',';return ls.map(function(l){return l.split(sep).map(function(c){return c.replace(/^"|"$/g,'').trim();});});}
+ return carregarScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',function(){return !!window.XLSX;}).then(function(){var wb=XLSX.read(buf,{type:'array',cellDates:true});var ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});});});}
+function mostrarPlanilha(rows,nomeArq){var area=document.getElementById('plArea');area.style.display='';
+ var hi=-1;for(var i=0;i<Math.min(rows.length,30);i++){var cheias=rows[i].filter(function(c){return /[a-zA-Z]/.test(String(c));}).length;if(cheias>=2){hi=i;break;}}
+ if(hi<0){area.innerHTML='<div class="note">Não encontrei a linha de títulos nessa planilha. Me mande o arquivo para eu ajustar a leitura.</div>';return;}
+ plHead=rows[hi].map(function(c){return String(c).trim();});plRows=rows.slice(hi+1).filter(function(r){return r.some(function(c){return String(c).trim()!=='';});});
+ var usado={};var guess={};PL_CAMPOS.forEach(function(f){var ix=-1;plHead.forEach(function(h,j){if(ix<0&&!usado[j]&&f[2].test(norm(h)))ix=j;});if(ix>-1)usado[ix]=1;guess[f[0]]=ix;});
+ var opt=function(sel){return '<option value="-1">(não usar)</option>'+plHead.map(function(h,j){return '<option value="'+j+'"'+(j===sel?' selected':'')+'>'+esc(h||('Coluna '+(j+1)))+'</option>';}).join('');};
+ area.innerHTML='<div class="note">Arquivo <b>'+esc(nomeArq)+'</b>: '+plRows.length+' linhas. Confira qual coluna é cada campo e toque em Importar linhas.</div>'+
+ '<div class="cards">'+PL_CAMPOS.map(function(f){return '<div class="card"><div class="lbl">'+f[1]+'</div><select class="f" id="pm-'+f[0]+'">'+opt(guess[f[0]])+'</select></div>';}).join('')+'</div>'+
+ '<div class="tw"><table style="min-width:600px"><thead><tr>'+plHead.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>'+plRows.slice(0,5).map(function(r){return '<tr>'+plHead.map(function(h,j){var c=r[j];return '<td>'+esc(c instanceof Date?c.toLocaleDateString('pt-BR'):c)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>'+
+ '<div class="actions"><button class="btn" id="plOk">Importar linhas</button><button class="btn ghost" id="plCancel">Cancelar</button></div>';}
+function importarPlanilha(nomeArq){var ix={};PL_CAMPOS.forEach(function(f){ix[f[0]]=+document.getElementById('pm-'+f[0]).value;});var g=function(r,k){return ix[k]>-1?r[ix[k]]:'';};
+ var cm=new Date().getFullYear()*12+new Date().getMonth(),n=0,dup=0;
+ plRows.forEach(function(r){var nome=String(g(r,'n')||'').trim(),vv=g(r,'v'),v=typeof vv==='number'?vv:parseN(vv);if(!nome&&!v)return;
+  var m=mesDe(g(r,'m'))||toMonth(cm),pc=String(g(r,'parc')||'').match(/\d+/),fpx=norm(g(r,'fp')),stx=norm(g(r,'st'));
+  var row={n:nome,m:m,parc:pc?pc[0]:'',v:Math.abs(v),fp:/cart/.test(fpx)?'Cartão':(/boleto/.test(fpx)&&/pix/.test(fpx)?'Pix + boleto':(/boleto/.test(fpx)?'Boleto':(/pix/.test(fpx)?'Pix':''))),st:/pago|recebid|liquid|quitad|baixad/.test(stx)?'Recebido':'A receber',o:'Planilha Auren: '+nomeArq};
+  var existe=(data.planilha_auren||[]).some(function(x){return norm(x.n)===norm(row.n)&&x.m===row.m&&String(x.parc)===String(row.parc)&&Math.abs(parseN(x.v)-row.v)<0.01;});
+  if(existe){dup++;return;}data.planilha_auren.push(row);n++;});
+ render('planilha_auren');recalc();save();document.getElementById('plArea').innerHTML='<div class="note"><b>'+n+'</b> linhas importadas'+(dup?(', '+dup+' já estavam lançadas'):'')+'. Confira abaixo e compare com o valor mensal dos contratos.</div>';plRows=null;}
+var plNome='';
+document.getElementById('plBtn').addEventListener('click',function(){document.getElementById('plFile').click();});
+document.getElementById('plFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;plNome=f.name;var area=document.getElementById('plArea');area.style.display='';area.innerHTML='<div class="note">Lendo a planilha…</div>';
+ lerTabelaArquivo(f).then(function(rows){mostrarPlanilha(rows,f.name);}).catch(function(){area.innerHTML='<div class="note">Não consegui ler esse arquivo. Confira se é Excel ou CSV e se há internet na primeira vez (o leitor de Excel é baixado).</div>';});e.target.value='';});
+/* ===== Importar contrato ===== */
+function textoContrato(f){if(/\.txt$/i.test(f.name))return f.text();
+ if(/\.docx$/i.test(f.name))return carregarScript('https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js',function(){return !!window.mammoth;}).then(function(){return f.arrayBuffer();}).then(function(b){return mammoth.extractRawText({arrayBuffer:b});}).then(function(r){return r.value;});
+ return carregarScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',function(){return !!window.pdfjsLib;}).then(function(){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';return f.arrayBuffer();})
+ .then(function(b){return pdfjsLib.getDocument({data:b}).promise;}).then(function(pdf){var ps=[];for(var i=1;i<=pdf.numPages;i++)ps.push(pdf.getPage(i).then(function(pg){return pg.getTextContent();}).then(function(tc){return tc.items.map(function(it){return it.str;}).join(' ');}));return Promise.all(ps);}).then(function(a){return a.join('\n');});}
+function lerCondicoes(t){var T=t.replace(/\s+/g,' '),m,o={};
+ m=/(?:CONTRATANTE|RAZ[AÃ]O SOCIAL|EMPRESA)\s*[:\-–]?\s*([A-ZÀ-Ú0-9][^,;:\n]{2,70}?)(?=,|;| inscrit| pessoa| CNPJ| com sede| doravante|$)/i.exec(T);o.n=m?m[1].trim():'';
+ o.fp=/cart[aã]o de cr[eé]dito|cart[aã]o/i.test(T)?'Cartão':(/boleto/i.test(T)?(/pix/i.test(T)?'Pix + boleto':'Boleto'):'');
+ m=/entrada[^R$]{0,60}R\$\s*([\d.]+,\d{2})/i.exec(T);o.ent=m?parseN(m[1]):0;
+ m=/(\d{1,2})\s*(?:x|vezes|parcelas|presta[cç][oõ]es)\b/i.exec(T);o.ps=m?m[1]:'';
+ m=/(?:vig[eê]ncia|prazo|dura[cç][aã]o)[^.]{0,80}?(\d{1,2})\s*(?:\([^)]*\)\s*)?meses/i.exec(T)||/(\d{1,2})\s*(?:\([^)]*\)\s*)?meses/i.exec(T);o.dur=m?+m[1]:0;
+ m=/(\d{2})\/(\d{2})\/(\d{4})/.exec(T);o.ini=m?(m[3]+'-'+m[2]):'';
+ m=/(?:valor total|investimento|valor do contrato)[^R$]{0,40}R\$\s*([\d.]+,\d{2})/i.exec(T)||/R\$\s*([\d.]+,\d{2})/.exec(T);o.total=m?parseN(m[1]):0;
+ return o;}
+function mostrarContrato(t,nome){var o=lerCondicoes(t),area=document.getElementById('ctArea');area.style.display='';
+ var n=o.fp==='Cartão'?4:(o.ps?+o.ps:(o.dur||0));if(o.dur&&o.fp!=='Cartão')n=n||o.dur;var fim=(o.ini&&n)?toMonth(mi(o.ini)+n-1):'';
+ var v=(o.ini&&mi(o.ini)>=2027*12)?700:(o.total&&n?Math.round(o.total/n*100)/100:700);
+ var sel=function(id,opts,val){return '<select class="f" id="'+id+'">'+opts.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===val?' selected':'')+'>'+esc(x[1])+'</option>';}).join('')+'</select>';};
+ area.innerHTML='<div class="note">Li o contrato <b>'+esc(nome)+'</b>. Confira os campos antes de adicionar'+(o.total?(' (valor encontrado no contrato: '+brl(o.total)+')'):'')+'.</div>'+
+ '<div class="cards">'+
+ '<div class="card"><div class="lbl">Entra em</div>'+sel('ct-k',[['auren_novos','Auren · Novos contratos'],['auren_renov','Auren · Renovações'],['dgm_novos','DGM · Novos contratos'],['dgm_renov','DGM · Renovações']],'auren_novos')+'</div>'+
+ '<div class="card"><div class="lbl">Seller / cliente</div><input class="f" id="ct-n" value="'+esc(o.n)+'"></div>'+
+ '<div class="card"><div class="lbl">Forma de pagamento</div>'+sel('ct-fp',[['','—'],['Cartão','Cartão'],['Pix + boleto','Pix + boleto'],['Boleto','Boleto']],o.fp)+'</div>'+
+ '<div class="card"><div class="lbl">Entrada Pix (R$)</div><input class="f num" id="ct-ent" inputmode="decimal" value="'+fmtN(o.ent)+'"></div>'+
+ '<div class="card"><div class="lbl">Parcelas do seller</div><input class="f num" id="ct-ps" inputmode="numeric" value="'+esc(o.ps)+'"></div>'+
+ '<div class="card"><div class="lbl">Início</div><input class="f" type="month" id="ct-ini" value="'+esc(o.ini)+'"></div>'+
+ '<div class="card"><div class="lbl">Término</div><input class="f" type="month" id="ct-fim" value="'+esc(fim)+'"></div>'+
+ '<div class="card"><div class="lbl">Valor mensal a receber (R$)</div><input class="f num" id="ct-v" inputmode="decimal" value="'+fmtN(v)+'"></div>'+
+ '</div><details style="margin:6px 0 10px"><summary class="muted" style="cursor:pointer">Ver o texto lido do contrato</summary><div class="note" style="white-space:pre-wrap;max-height:240px;overflow:auto;font-size:12px">'+esc(t.slice(0,4000))+'</div></details>'+
+ '<div class="actions"><button class="btn" id="ctOk">Adicionar contrato</button><button class="btn ghost" id="ctCancel">Cancelar</button></div>';
+ area.dataset.nome=nome;}
+function adicionarContrato(){var g=function(id){return document.getElementById(id).value;},k=g('ct-k'),r=blankOf(k);
+ r.n=g('ct-n');if(k.indexOf('auren_')===0){r.fp=g('ct-fp');r.ent=parseN(g('ct-ent'));r.ps=g('ct-ps');}r.ini=g('ct-ini');r.fim=g('ct-fim');r.v=parseN(g('ct-v'));r.o='Contrato importado: '+(document.getElementById('ctArea').dataset.nome||'');
+ data[k].push(r);normRec(k);render(k);recalc();save();document.getElementById('ctArea').innerHTML='<div class="note">Contrato de <b>'+esc(r.n||'seller')+'</b> adicionado. Quando a planilha da Auren chegar, compare o valor mensal com o que ela trouxer.</div>';}
+document.getElementById('ctBtn').addEventListener('click',function(){document.getElementById('ctFile').click();});
+document.getElementById('ctFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var area=document.getElementById('ctArea');area.style.display='';area.innerHTML='<div class="note">Lendo o contrato…</div>';
+ textoContrato(f).then(function(t){if(!t||!t.trim()){area.innerHTML='<div class="note">Não consegui ler texto nesse arquivo (pode ser um PDF escaneado). Me mande o contrato para eu ajustar.</div>';return;}mostrarContrato(t,f.name);}).catch(function(){area.innerHTML='<div class="note">Não consegui ler esse arquivo. Na primeira vez é preciso internet, porque o leitor de PDF e Word é baixado.</div>';});e.target.value='';});
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.id==='plOk')importarPlanilha(plNome);else if(b.id==='plCancel'){document.getElementById('plArea').style.display='none';plRows=null;}
+ else if(b.id==='ctOk')adicionarContrato();else if(b.id==='ctCancel'){document.getElementById('ctArea').style.display='none';}});
+/* ===== Retrospectiva ===== */
+function svgBarras(meses,series,linha){var W=900,H=300,L=60,B=40,T=18,R=14,cw=(W-L-R)/meses.length,max=0,min=0;
+ meses.forEach(function(m,i){series.forEach(function(s){max=Math.max(max,s.v[i]);});if(linha){max=Math.max(max,linha.v[i]);min=Math.min(min,linha.v[i]);}});if(max<=0)max=1;
+ var y=function(v){return T+(H-T-B)*(max-v)/(max-min||1);},g='';
+ for(var k=0;k<=4;k++){var vv=min+(max-min)*k/4,yy=y(vv);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="#24548a" stroke-width="1"/><text x="'+(L-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="#b4c3d8">'+(Math.round(vv/100)/10).toLocaleString('pt-BR')+' mil</text>';}
+ var bw=(cw*0.72)/series.length;
+ meses.forEach(function(m,i){var x0=L+cw*i+cw*0.14;series.forEach(function(s,j){var v=s.v[i],y1=y(Math.max(v,0)),y2=y(0);g+='<rect x="'+(x0+bw*j)+'" y="'+y1+'" width="'+(bw-2)+'" height="'+Math.max(0,y2-y1)+'" rx="3" fill="'+s.c+'"><title>'+s.n+' · '+m+': '+brl(v)+'</title></rect>';});
+  g+='<text x="'+(L+cw*i+cw/2)+'" y="'+(H-B+16)+'" text-anchor="middle" font-size="11" fill="#b4c3d8">'+m.slice(0,3)+'</text>';});
+ if(linha){var pts=meses.map(function(m,i){return (L+cw*i+cw/2)+','+y(linha.v[i]);}).join(' ');g+='<polyline points="'+pts+'" fill="none" stroke="'+linha.c+'" stroke-width="2.5"/>'+meses.map(function(m,i){return '<circle cx="'+(L+cw*i+cw/2)+'" cy="'+y(linha.v[i])+'" r="3.5" fill="'+linha.c+'"><title>'+linha.n+' · '+m+': '+brl(linha.v[i])+'</title></circle>';}).join('');}
+ var leg=series.concat(linha?[linha]:[]).map(function(s){return '<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:13px;color:#f3f6fb"><span style="width:12px;height:12px;border-radius:3px;background:'+s.c+'"></span>'+s.n+'</span>';}).join('');
+ return '<div style="margin-bottom:8px">'+leg+'</div><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img">'+g+'</svg>';}
+function recebidoNoMes(m,soAuren){var tot=0;REC.forEach(function(k){if(soAuren===true&&k.indexOf('auren_')!==0)return;if(soAuren===false&&k.indexOf('dgm_')!==0)return;(data[k]||[]).forEach(function(r){var a=mi(r.ini),n=parseInt(r.meses,10)||0;if(a===null||!n)return;var j=m-a;if(j>=0&&j<n&&parcRecebida(k,r,j))tot+=parseN(r.v);});});return tot;}
+function anosDisponiveis(){var ys={},y0=new Date().getFullYear();ys[y0]=1;ys[y0+1]=1;REC.forEach(function(k){(data[k]||[]).forEach(function(r){var a=mi(r.ini);if(a!==null)ys[Math.floor(a/12)]=1;});});(data.sazonais||[]).forEach(function(r){var a=mi(r.m);if(a!==null)ys[Math.floor(a/12)]=1;});return Object.keys(ys).map(Number).sort();}
+function retro(){var sel=document.getElementById('rtAno');if(!sel)return;var anos=anosDisponiveis(),atual=+sel.value||new Date().getFullYear();
+ sel.innerHTML=anos.map(function(a){return '<option'+(a===atual?' selected':'')+'>'+a+'</option>';}).join('');
+ var fix=sum(data.fixas,function(r){return parseN(r.v);}),A=data.auren_novos.concat(data.auren_renov),D=data.dgm_novos.concat(data.dgm_renov);
+ var lab=[],ea=[],ed=[],ent=[],recb=[],sai=[],sal=[];
+ for(var i=0;i<12;i++){var m=atual*12+i,a=recIn(A,m,'Confirmado'),d=recIn(D,m,'Confirmado'),sz=sum(data.sazonais,function(r){return mi(r.m)===m?parseN(r.v):0;});
+  lab.push(MES[i]);ea.push(a);ed.push(d);ent.push(a+d);recb.push(recebidoNoMes(m));sai.push(fix+sz);sal.push(a+d-fix-sz);}
+ var tot=function(x){return x.reduce(function(s,v){return s+v;},0);},med=function(x){return tot(x)/12;};
+ var melhor=0;for(var k=1;k<12;k++)if(sal[k]>sal[melhor])melhor=k;
+ document.getElementById('rtCards').innerHTML=[['Média mensal de entradas',med(ent),''],['Média mensal de saídas',med(sai),''],['Saldo do ano',tot(sal),tot(sal)<0?'neg':'pos'],['Recebido no ano',tot(recb),'pos'],['Melhor mês',sal[melhor],'pos',MES[melhor]+'/'+atual]].map(function(c){return '<div class="card"><div class="lbl">'+c[0]+'</div><div class="val '+c[2]+'">'+brl(c[1])+'</div>'+(c[3]?'<div class="muted" style="font-size:12px;margin-top:4px">'+c[3]+'</div>':'')+'</div>';}).join('');
+ document.getElementById('rtChart1').innerHTML=svgBarras(lab,[{n:'Entradas previstas',c:'#3a9ad9',v:ent},{n:'Entradas recebidas',c:'#6fe0a0',v:recb},{n:'Saídas',c:'#ff8a8a',v:sai}],{n:'Saldo do mês',c:'#d4af37',v:sal});
+ document.getElementById('rtChart2').innerHTML=svgBarras(lab,[{n:'Auren',c:'#3a9ad9',v:ea},{n:'DGM',c:'#d4af37',v:ed}],null);
+ var acc=0;document.getElementById('rtTable').innerHTML='<thead><tr><th>Mês</th><th>Entradas Auren</th><th>Entradas DGM</th><th>Entradas previstas</th><th>Recebido</th><th>Saídas</th><th>Saldo do mês</th><th>Saldo acumulado</th></tr></thead><tbody>'+
+  lab.map(function(l,i){acc+=sal[i];return '<tr><td>'+l+'/'+atual+'</td><td class="n">'+brl(ea[i])+'</td><td class="n">'+brl(ed[i])+'</td><td class="n">'+brl(ent[i])+'</td><td class="n pos">'+brl(recb[i])+'</td><td class="n">'+brl(sai[i])+'</td><td class="n '+(sal[i]<0?'neg':'pos')+'">'+brl(sal[i])+'</td><td class="n '+(acc<0?'neg':'pos')+'">'+brl(acc)+'</td></tr>';}).join('')+
+  '</tbody><tfoot><tr><td>Média mensal</td><td class="num">'+brl(med(ea))+'</td><td class="num">'+brl(med(ed))+'</td><td class="num">'+brl(med(ent))+'</td><td class="num">'+brl(med(recb))+'</td><td class="num">'+brl(med(sai))+'</td><td class="num">'+brl(med(sal))+'</td><td></td></tr></tfoot>';}
+document.getElementById('rtAno').addEventListener('change',retro);
+var _recalc=recalc;recalc=function(){_recalc();try{retro();}catch(e){}};
 recalc();
 })();
 </script>
