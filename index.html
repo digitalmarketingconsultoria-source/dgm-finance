@@ -134,9 +134,9 @@ select.f{cursor:pointer}
 <!-- ============ VALORES A RECEBER ============ -->
 <section class="panel" id="p2">
 <div class="cards">
-<div class="card"><div class="lbl">Recebíveis Auren (mensalidades confirmadas)</div><div class="val" id="c-auren">R$ 6.600,00</div></div>
-<div class="card"><div class="lbl">Recebíveis DGM (mensalidades confirmadas)</div><div class="val" id="c-dgm">R$ 3.700,00</div></div>
-<div class="card"><div class="lbl">Total das mensalidades</div><div class="val" id="c-rec">R$ 10.300,00</div></div>
+<div class="card"><div class="lbl">Recebíveis Auren em <span class="mesAtual">este mês</span></div><div class="val" id="c-auren">R$ 0,00</div><div class="muted" style="font-size:12px;margin-top:4px" id="n-auren"></div></div>
+<div class="card"><div class="lbl">Recebíveis DGM em <span class="mesAtual">este mês</span></div><div class="val" id="c-dgm">R$ 0,00</div><div class="muted" style="font-size:12px;margin-top:4px" id="n-dgm"></div></div>
+<div class="card"><div class="lbl">Total a receber em <span class="mesAtual">este mês</span></div><div class="val" id="c-rec">R$ 0,00</div><div class="muted" style="font-size:12px;margin-top:4px" id="n-rec"></div></div>
 </div>
 <input type="radio" name="sub2" id="r1" class="tabin" checked>
 <input type="radio" name="sub2" id="r2" class="tabin">
@@ -311,7 +311,11 @@ function recalc(){
  var conf=function(r){return r.s==='Confirmado'?parseN(r.v):0;};
  REC.forEach(function(k){setT('t-'+k,sum(data[k],conf));});
  var au=sum(data.auren_novos,conf)+sum(data.auren_renov,conf),dg=sum(data.dgm_novos,conf)+sum(data.dgm_renov,conf);
- setT('c-auren',au);setT('c-dgm',dg);setT('c-rec',au+dg);
+ var d0=new Date(),cm=d0.getFullYear()*12+d0.getMonth(),A0=data.auren_novos.concat(data.auren_renov),D0=data.dgm_novos.concat(data.dgm_renov);
+ var au1=recIn(A0,cm,'Confirmado'),dg1=recIn(D0,cm,'Confirmado'),au2=recIn(A0,cm+1,'Confirmado'),dg2=recIn(D0,cm+1,'Confirmado');
+ setT('c-auren',au1);setT('c-dgm',dg1);setT('c-rec',au1+dg1);
+ document.querySelectorAll('.mesAtual').forEach(function(e){e.textContent=lbl(cm);});
+ [['n-auren',au2],['n-dgm',dg2],['n-rec',au2+dg2]].forEach(function(x){var e=document.getElementById(x[0]);if(e)e.textContent='Em '+lbl(cm+1)+': '+brl(x[1]);});
  var now=new Date(),start=now.getFullYear()*12+now.getMonth()+1;
  var aur=data.auren_novos.concat(data.auren_renov),dgm=data.dgm_novos.concat(data.dgm_renov),all=aur.concat(dgm);
  [3,6,12].forEach(function(n){var box=document.querySelector('[data-proj="'+n+'"]');if(!box)return;
