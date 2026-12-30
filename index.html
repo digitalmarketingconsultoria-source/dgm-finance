@@ -315,7 +315,7 @@ select.f{cursor:pointer}
 <div class="box"><h3>Entradas e saídas por mês</h3><div id="rtChart1"></div></div>
 <div class="box"><h3>Entradas por origem: Auren e DGM</h3><div id="rtChart2"></div></div>
 <div class="box"><h3>Balanço mês a mês</h3><div class="tw"><table class="proj" id="rtTable"></table></div></div>
-<div class="note"><b>Como ler:</b> entradas previstas são os contratos confirmados em cada mês. Entradas recebidas são as parcelas marcadas como recebidas (à mão, pelo boleto pago, pela planilha da Auren ou pelo extrato do Inter). Saídas são as contas fixas do mês mais as sazonais daquele mês.</div>
+<div class="note"><b>Como ler:</b> os meses antes do primeiro lançamento ficam fora das médias. Entradas previstas são os contratos confirmados em cada mês. Entradas recebidas são as parcelas marcadas como recebidas (à mão, pelo boleto pago, pela planilha da Auren ou pelo extrato do Inter). Saídas são as contas fixas do mês mais as sazonais daquele mês.</div>
 </section>
 
 <div class="box" id="syncBox"><h3>Sincronização entre aparelhos</h3>
@@ -626,16 +626,17 @@ function anosDisponiveis(){var ys={},y0=new Date().getFullYear();ys[y0]=1;ys[y0+
 function retro(){var sel=document.getElementById('rtAno');if(!sel)return;var anos=anosDisponiveis(),atual=+sel.value||new Date().getFullYear();
  sel.innerHTML=anos.map(function(a){return '<option'+(a===atual?' selected':'')+'>'+a+'</option>';}).join('');
  var fix=sum(data.fixas,function(r){return parseN(r.v);}),A=data.auren_novos.concat(data.auren_renov),D=data.dgm_novos.concat(data.dgm_renov);
- var lab=[],ea=[],ed=[],ent=[],recb=[],sai=[],sal=[];
- for(var i=0;i<12;i++){var m=atual*12+i,a=recIn(A,m,'Confirmado'),d=recIn(D,m,'Confirmado'),sz=sum(data.sazonais,function(r){return mi(r.m)===m?parseN(r.v):0;});
+ var lab=[],ea=[],ed=[],ent=[],recb=[],sai=[],sal=[],ativo=[];
+ var prim=null;REC.forEach(function(k){(data[k]||[]).forEach(function(r){var a=mi(r.ini);if(a!==null&&(prim===null||a<prim))prim=a;});});(data.sazonais||[]).forEach(function(r){var a=mi(r.m);if(a!==null&&(prim===null||a<prim))prim=a;});
+ for(var i=0;i<12;i++){var m=atual*12+i;if(prim===null||m<prim){lab.push(MES[i]);ea.push(0);ed.push(0);ent.push(0);recb.push(0);sai.push(0);sal.push(0);ativo.push(false);continue;}ativo.push(true);var a=recIn(A,m,'Confirmado'),d=recIn(D,m,'Confirmado'),sz=sum(data.sazonais,function(r){return mi(r.m)===m?parseN(r.v):0;});
   lab.push(MES[i]);ea.push(a);ed.push(d);ent.push(a+d);recb.push(recebidoNoMes(m));sai.push(fix+sz);sal.push(a+d-fix-sz);}
- var tot=function(x){return x.reduce(function(s,v){return s+v;},0);},med=function(x){return tot(x)/12;};
- var melhor=0;for(var k=1;k<12;k++)if(sal[k]>sal[melhor])melhor=k;
+ var nAt=ativo.filter(Boolean).length||1,tot=function(x){return x.reduce(function(s,v){return s+v;},0);},med=function(x){return tot(x)/nAt;};
+ var melhor=ativo.indexOf(true);if(melhor<0)melhor=0;for(var k=0;k<12;k++)if(ativo[k]&&sal[k]>sal[melhor])melhor=k;
  document.getElementById('rtCards').innerHTML=[['Média mensal de entradas',med(ent),''],['Média mensal de saídas',med(sai),''],['Saldo do ano',tot(sal),tot(sal)<0?'neg':'pos'],['Recebido no ano',tot(recb),'pos'],['Melhor mês',sal[melhor],'pos',MES[melhor]+'/'+atual]].map(function(c){return '<div class="card"><div class="lbl">'+c[0]+'</div><div class="val '+c[2]+'">'+brl(c[1])+'</div>'+(c[3]?'<div class="muted" style="font-size:12px;margin-top:4px">'+c[3]+'</div>':'')+'</div>';}).join('');
  document.getElementById('rtChart1').innerHTML=svgBarras(lab,[{n:'Entradas previstas',c:'#3a9ad9',v:ent},{n:'Entradas recebidas',c:'#6fe0a0',v:recb},{n:'Saídas',c:'#ff8a8a',v:sai}],{n:'Saldo do mês',c:'#d4af37',v:sal});
  document.getElementById('rtChart2').innerHTML=svgBarras(lab,[{n:'Auren',c:'#3a9ad9',v:ea},{n:'DGM',c:'#d4af37',v:ed}],null);
  var acc=0;document.getElementById('rtTable').innerHTML='<thead><tr><th>Mês</th><th>Entradas Auren</th><th>Entradas DGM</th><th>Entradas previstas</th><th>Recebido</th><th>Saídas</th><th>Saldo do mês</th><th>Saldo acumulado</th></tr></thead><tbody>'+
-  lab.map(function(l,i){acc+=sal[i];return '<tr><td>'+l+'/'+atual+'</td><td class="n">'+brl(ea[i])+'</td><td class="n">'+brl(ed[i])+'</td><td class="n">'+brl(ent[i])+'</td><td class="n pos">'+brl(recb[i])+'</td><td class="n">'+brl(sai[i])+'</td><td class="n '+(sal[i]<0?'neg':'pos')+'">'+brl(sal[i])+'</td><td class="n '+(acc<0?'neg':'pos')+'">'+brl(acc)+'</td></tr>';}).join('')+
+  lab.map(function(l,i){if(!ativo[i])return '<tr><td>'+l+'/'+atual+'</td><td colspan="7" class="muted">Sem lançamentos neste mês</td></tr>';acc+=sal[i];return '<tr><td>'+l+'/'+atual+'</td><td class="n">'+brl(ea[i])+'</td><td class="n">'+brl(ed[i])+'</td><td class="n">'+brl(ent[i])+'</td><td class="n pos">'+brl(recb[i])+'</td><td class="n">'+brl(sai[i])+'</td><td class="n '+(sal[i]<0?'neg':'pos')+'">'+brl(sal[i])+'</td><td class="n '+(acc<0?'neg':'pos')+'">'+brl(acc)+'</td></tr>';}).join('')+
   '</tbody><tfoot><tr><td>Média mensal</td><td class="num">'+brl(med(ea))+'</td><td class="num">'+brl(med(ed))+'</td><td class="num">'+brl(med(ent))+'</td><td class="num">'+brl(med(recb))+'</td><td class="num">'+brl(med(sai))+'</td><td class="num">'+brl(med(sal))+'</td><td></td></tr></tfoot>';}
 document.getElementById('rtAno').addEventListener('change',retro);
 var _recalc=recalc;recalc=function(){_recalc();try{retro();}catch(e){}};
