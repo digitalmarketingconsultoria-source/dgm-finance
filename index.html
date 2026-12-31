@@ -492,13 +492,13 @@ function decodeBuf(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(
 function lerOFX(t){var out=[];var bl=t.split(/<STMTTRN>/i).slice(1);bl.forEach(function(b){function g(tag){var m=new RegExp('<'+tag+'>([^<\\r\\n]*)','i').exec(b);return m?m[1].trim():'';}
  var dt=g('DTPOSTED'),v=parseFloat((g('TRNAMT')||'0').replace(',','.')),d=g('MEMO')||g('NAME')||'Lançamento';
  if(!/^\d{8}/.test(dt)||isNaN(v))return;out.push({dt:dt.slice(0,4)+'-'+dt.slice(4,6)+'-'+dt.slice(6,8),d:d,v:v,id:g('FITID')});});return out;}
-function lerCSV(t){var ls=t.split(/\r?\n/),sep=';',hi=-1,ci={d:-1,h:-1,v:-1,s:-1};
+function lerCSV(t){var ls=t.split(/\r?\n/),sep=';',hi=-1,ci={d:-1,h:-1,x:-1,v:-1,s:-1};
  for(var i=0;i<ls.length;i++){var l=ls[i].toLowerCase();if(l.indexOf('data')>-1&&l.indexOf('valor')>-1){sep=(ls[i].split(';').length>=ls[i].split(',').length)?';':',';var cs=ls[i].split(sep).map(function(x){return x.replace(/"/g,'').trim().toLowerCase();});
-  cs.forEach(function(c,j){if(ci.d<0&&c.indexOf('data')>-1)ci.d=j;else if(ci.h<0&&(c.indexOf('descri')>-1||c.indexOf('hist')>-1||c.indexOf('lançamento')>-1||c.indexOf('lancamento')>-1))ci.h=j;else if(ci.v<0&&c.indexOf('valor')>-1)ci.v=j;else if(ci.s<0&&c.indexOf('saldo')>-1)ci.s=j;});hi=i;break;}}
+  cs.forEach(function(c,j){if(ci.d<0&&c.indexOf('data')>-1)ci.d=j;else if(ci.h<0&&(c.indexOf('hist')>-1||c.indexOf('lançamento')>-1||c.indexOf('lancamento')>-1))ci.h=j;else if(ci.x<0&&c.indexOf('descri')>-1)ci.x=j;else if(ci.v<0&&c.indexOf('valor')>-1)ci.v=j;else if(ci.s<0&&c.indexOf('saldo')>-1)ci.s=j;});hi=i;break;}}
  if(hi<0||ci.d<0||ci.v<0)return [];var out=[];
  for(var k=hi+1;k<ls.length;k++){var cs2=ls[k].split(sep).map(function(x){return x.replace(/"/g,'').trim();});var m=/^(\d{2})\/(\d{2})\/(\d{4})/.exec(cs2[ci.d]||'');if(!m)continue;
   var vs=cs2[ci.v]||'';if(sep===','&&cs2.length>ls[hi].split(sep).length){vs=cs2.slice(ci.v,ci.v+2).join(',');}
-  var v=parseN(vs);if(/^-|\(/.test(vs.trim())&&v>0)v=-v;out.push({dt:m[3]+'-'+m[2]+'-'+m[1],d:(ci.h>-1?cs2[ci.h]:'')||'Lançamento',v:v,id:'',sd:(ci.s>-1&&cs2[ci.s]!=='')?parseN(cs2[ci.s]):null,ord:k});}
+  var v=parseN(vs);if(/^-|\(/.test(vs.trim())&&v>0)v=-v;out.push({dt:m[3]+'-'+m[2]+'-'+m[1],d:[ci.h>-1?cs2[ci.h]:'',ci.x>-1?cs2[ci.x]:''].map(function(z){return (z||'').trim();}).filter(Boolean).join(': ')||'Lançamento',v:v,id:'',sd:(ci.s>-1&&cs2[ci.s]!=='')?parseN(cs2[ci.s]):null,ord:k});}
  return out;}
 function chaveLanc(x){return x.id?('id:'+x.id):(x.dt+'|'+x.d+'|'+x.v.toFixed(2));}
 function destPadrao(x){if(x.v<0)return 'sazonais';return /auren/i.test(x.d)?'auren_novos':'dgm_novos';}
@@ -666,10 +666,10 @@ function importarExtratos(files){var msg=document.getElementById('fxMsg');msg.st
   msg.innerHTML='<div class="note"><b>'+novos+'</b> lançamentos importados'+(dup?(', '+dup+' já estavam no fechamento'):'')+'.'+(vazios.length?(' Não encontrei lançamentos em: '+esc(vazios.join(', '))+'. Exporte o extrato em OFX ou CSV.'):'')+'</div>';
  });}
 function saldoFinalMes(m){var sb=data.extratoSaldo.filter(function(s){return s.m===m;}).sort(function(a,b){return a.dt<b.dt?-1:1;});var ls=data.extrato.filter(function(x){return x.dt.slice(0,7)===m&&x.sd!=null;});
- if(ls.length){ls.sort(function(a,b){return a.dt===b.dt?((a.arq===b.arq)?(a.ord-b.ord):0):(a.dt<b.dt?-1:1);});
-  // no CSV do Inter os lançamentos mais recentes podem vir primeiro: usa o saldo do lançamento de data mais recente
-  var ult=ls.filter(function(x){return x.dt===ls[ls.length-1].dt;});var cand=ult.map(function(x){return x.sd;});
-  return {v:cand.length===1?cand[0]:null,amb:cand.length>1?cand:null,fonte:'coluna de saldo do extrato'};}
+ if(ls.length){var dmax=ls.reduce(function(a,x){return x.dt>a?x.dt:a;},'');var ult=ls.filter(function(x){return x.dt===dmax;});
+  var arq=ult[0].arq,doArq=data.extrato.filter(function(x){return x.arq===arq&&x.sd!=null;}).sort(function(a,b){return a.ord-b.ord;});
+  var desc=doArq.length>1&&doArq[0].dt>doArq[doArq.length-1].dt;var mesmo=ult.filter(function(x){return x.arq===arq;}).sort(function(a,b){return a.ord-b.ord;});
+  var fim=desc?mesmo[0]:mesmo[mesmo.length-1];return {v:fim.sd,fonte:'coluna de saldo do extrato, em '+dmax.split('-').reverse().join('/')};}
  if(sb.length)return {v:sb[sb.length-1].v,fonte:'saldo informado no arquivo em '+sb[sb.length-1].dt.split('-').reverse().join('/')};
  return null;}
 function fechamento(){var box=document.getElementById('fxMeses');if(!box)return;
